@@ -176,7 +176,8 @@ def head(title,desc,canonical):
 <meta property="og:title" content="{full}"><meta property="og:description" content="{esc(desc)}">
 <meta property="og:image" content="https://odunayobolarinwa.com/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Odunayo Bolarinwa, Odgrande Digital CEO: Let's create magic together">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@ceodgrande"><meta name="twitter:title" content="{full}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="https://odunayobolarinwa.com/og-image.jpg">
-<link rel="preload" href="/assets/theme/fonts/road-rage-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/theme/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/theme/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/theme/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/assets/css/styles.css?v={ASSET_V['css']}">
 <script src="/assets/js/vendor/gsap.min.js" defer></script>
@@ -218,39 +219,29 @@ MENU_DESC={"home":"Where it all starts","works":"Projects & case studies","about
 LATEST={}
 
 def nav(current="/"):
-    # Header: logo, the site controls, and one MENU pill. The pill opens the
-    # menu (#mobile-menu): a framed panel over a blurred backdrop, sliding in
-    # from the right on desktop and up as a bottom sheet on phones (drag down
-    # to close). Numbered link rows, the newest project as a card, then the
-    # brief CTA, socials and controls. The section you're in (project pages
-    # count as Works) is marked aria-current="page" and tagged "You are here".
+    # Header (all pages): the OD mark + name on the left; on desktop plain
+    # text links and the small site controls on the right; on phones a
+    # "MENU" button with a green square. MENU opens #mobile-menu, a
+    # full-screen index: huge numbered words between thin rules, the newest
+    # project as a card (desktop), then email, socials and controls. The
+    # section you're in (project pages count as Works) is aria-current.
     def cur(u):
         return ' aria-current="page"' if (current==u if u=="/" else current.startswith(u)) else ""
-    items="".join(f'''<li style="--i:{i}"><a href="{u}"{cur(u)}><span class="mx-n">0{i+1}</span><span class="mx-word" data-i18n="nav_{k}">{t.title()}</span><span class="mx-desc" data-i18n="menu_d_{k}">{esc(MENU_DESC[k])}</span><span class="mx-here" data-i18n="menu_here">You are here</span><span class="mx-arrow" aria-hidden="true">&#8599;</span></a></li>''' for i,((t,u),k) in enumerate(zip(NAV_LINKS,NAV_KEYS)))
-    close_icon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'
-    menu_icon='''<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" class="hamburger-icon" aria-hidden="true">
-<rect class="menu-bar menu-bar-1" x="1" y="4" width="14" height="2" rx="1"/>
-<rect class="menu-bar menu-bar-2" x="1" y="10" width="9" height="2" rx="1"/>
-</svg>'''
     s=CONFIG["site"]; name=esc(s["name"])
-    socials="".join(f'<a href="{esc(s[k])}" target="_blank" rel="noopener">{lbl}</a>' for k,lbl in (("github","GitHub"),("linkedin","LinkedIn"),("instagram","Instagram"),("twitter","X")) if s.get(k))
-    logo=f'<a href="/" class="nav-logo" aria-label="{name} — home"><img src="/assets/theme/logo-mark.svg" alt="" width="112" height="123"></a>'
-    # Header: small controls on the left, MENU on the right. The home page
-    # carries the big logo in its hero instead; other pages centre a small one.
-    if current=="/": logo=""
+    links="".join(f'<a href="{u}"{cur(u)}><span data-i18n="nav_{k}">{t.title()}</span></a>' for (t,u),k in zip(NAV_LINKS,NAV_KEYS) if u!="/")
+    items="".join(f'''<li style="--i:{i}"><a href="{u}"{cur(u)}><span class="mx-n">0{i+1}</span><span class="mx-word" data-i18n="nav_{k}">{t.title()}</span><span class="mx-desc" data-i18n="menu_d_{k}">{esc(MENU_DESC[k])}</span></a></li>''' for i,((t,u),k) in enumerate(zip(NAV_LINKS,NAV_KEYS)))
+    socials="".join(f'<a href="{esc(s[k])}" target="_blank" rel="noopener">{lbl} <span aria-hidden="true">&#8599;</span></a>' for k,lbl in (("linkedin","LinkedIn"),("github","GitHub"),("instagram","Instagram"),("twitter","X")) if s.get(k))
+    brand=f'<a href="/" class="brand" aria-label="{name} — home"><img src="/assets/theme/logo-mark.svg" alt="" width="112" height="123"><span>{name}</span></a>'
     lp=LATEST
-    latest=(f'<a class="mx-latest" href="/works/{esc(lp["slug"])}/"><span class="mx-latest-img"><img src="{esc(lp["images"][0])}" alt="" loading="lazy"></span>'
-            f'<span class="mx-latest-txt"><span class="mx-kicker" data-i18n="menu_latest">Latest work</span><b>{esc(lp["title"])}</b><span class="mx-latest-cat">{esc(lp["category"])}</span></span><span class="mx-arrow" aria-hidden="true">&#8599;</span></a>') if lp.get("images") else ""
-    return f'''<nav class="nav"><div class="nav-ctrls">{sound_toggle()}{xray_toggle()}{theme_toggle()}{lang_switcher()}</div>{logo}<button class="menu-btn" type="button" id="nav-toggle" aria-label="Open the menu"><span class="menu-word" data-i18n="menu_label">Menu</span>{menu_icon}</button></nav>
+    latest=(f'<a class="mx-latest" href="/works/{esc(lp["slug"])}/"><span class="mx-kicker"><i class="sq" aria-hidden="true"></i><span data-i18n="menu_latest">Latest work</span></span><span class="mx-latest-img"><img src="{esc(lp["images"][0])}" alt="" loading="lazy"></span>'
+            f'<b>{esc(lp["title"])}</b><span class="mx-latest-cat">{esc(lp["category"])} &#8599;</span></a>') if lp.get("images") else ""
+    ctrls=f'{sound_toggle()}{xray_toggle()}{theme_toggle()}{lang_switcher()}'
+    return f'''<nav class="nav">{brand}<div class="nav-links">{links}</div><div class="nav-ctrls">{ctrls}</div><button class="menu-btn" type="button" id="nav-toggle" aria-label="Open the menu"><i class="sq" aria-hidden="true"></i><span class="menu-word" data-i18n="menu_label">Menu</span></button></nav>
 <div class="menu-x" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Site menu" aria-hidden="true">
-<div class="mx-bg" aria-hidden="true"></div>
-<div class="mx-panel">
-<div class="mx-grab" aria-hidden="true"></div>
-<div class="mx-top"><a href="/" class="mx-logo" aria-label="{name} — home"><img src="/assets/theme/logo-mark.svg" alt="" width="112" height="123"></a><span class="mx-clock t-xsm" aria-hidden="true"><i class="live-dot"></i>Lagos <b id="mx-time">--:--</b></span><button class="mx-close" type="button" id="mobile-close" aria-label="Close the menu"><span class="menu-word" data-i18n="menu_close">Close</span>{close_icon}</button></div>
-<nav class="mx-stage" aria-label="Main"><ol class="mx-list">{items}</ol></nav>
-{latest}
-<div class="mx-foot"><a class="mx-cta" href="/start/"><span data-i18n="bf_title">Start a project</span><span aria-hidden="true">&#8594;</span></a><div class="mx-social"><a href="mailto:{esc(s["email"])}" data-i18n="menu_say">Say hello</a>{socials}</div><div class="mx-controls">{sound_toggle()}{xray_toggle()}{theme_toggle()}{lang_switcher()}</div></div>
-</div>
+<div class="mx-top">{brand}<button class="mx-close" type="button" id="mobile-close" aria-label="Close the menu"><i class="dm" aria-hidden="true"></i><span class="menu-word" data-i18n="menu_close">Close</span></button></div>
+<div class="mx-index"><span><i class="sq" aria-hidden="true"></i>Index</span><span class="mx-clock">Lagos <b id="mx-time">--:--</b></span></div>
+<div class="mx-body"><nav class="mx-stage" aria-label="Main"><ol class="mx-list">{items}</ol></nav>{latest}</div>
+<div class="mx-foot"><a class="mx-mail" href="mailto:{esc(s["email"])}">{esc(s["email"])}</a><div class="mx-social">{socials}</div><a class="mx-cta" href="/start/"><span data-i18n="bf_title">Start a project</span> &#8594;</a><div class="mx-controls">{ctrls}</div></div>
 </div>'''
 
 def preloader():
@@ -336,12 +327,8 @@ def shell(title,desc,body,canonical="/",show_cta=True,bare=False):
     return f'''<!doctype html><html lang="en">{head(title,desc,canonical)}<body>{PRELOADER_SKIP_INLINE}{"" if bare else gate()}{"" if bare else preloader()}{nav(canonical)}<div class="wrap"><main>{body}</main>{cta_band() if show_cta else ""}{footer()}</div>{cookie_banner()}{"" if bare else exit_popup()}<script src="/assets/js/script.js?v={ASSET_V['js']}" defer></script></body></html>'''
 
 def cta_band():
-    return '''<section class="cta-band" data-reveal><div class="cta-3d" aria-hidden="true"></div><div class="container container-md" style="align-items:center">
-<p class="t-md text-center" data-i18n="footer_whats_next">What's next?</p>
-<h2 class="h2 text-center cta-rotate" data-i18n="footer_cta_heading">Let's work together.</h2>
-<p class="t-sm text-center" style="max-width:34rem" data-i18n="footer_cta_sub">Have a custom web app, e-commerce store, WordPress build or digital product in mind? Let's talk about it.</p>
-<a class="btn" href="/start/"><span data-i18n="start_project_btn">Start a project</span></a>
-</div></section>'''
+    # Retired: the footer carries the call to action now.
+    return ""
 
 def socials_list():
     site=CONFIG["site"]
@@ -355,24 +342,23 @@ def socials_list():
     return socials
 
 def footer():
-    # Bento footer: an email tile, numbered navigation, social pills and a
-    # time tile (Lagos + the visitor's own clock), then the name as a giant
-    # wordmark across the full width and a slim legal bar with back-to-top.
+    # Footer (every page): a section label, a giant call to action with its
+    # last word in green, then the intro line, the email (green underline)
+    # and a round "Start a project" button; socials, and a quiet bottom line
+    # with legal links, the visitor's clock and "Back to top".
     site=CONFIG["site"]
     first=esc(site["name"].split()[0])
-    socials="".join(f'<li><a href="{esc(u)}" target="_blank" rel="noopener">{esc(t.replace(" (TWITTER)",""))}<span aria-hidden="true">&#8599;</span></a></li>' for t,u in socials_list())
-    nav_html="".join(f'<li><a href="{u}"><span class="ft-n">0{n}</span><span data-i18n="nav_{k}">{esc(t)}</span></a></li>' for n,((t,u),k) in enumerate(zip(NAV_LINKS,NAV_KEYS),1))
+    socials="".join(f'<a href="{esc(u)}" target="_blank" rel="noopener">{esc(t.replace(" (TWITTER)","").title().replace("Linkedin","LinkedIn").replace("Github","GitHub").replace("Whatsapp","WhatsApp"))} <span aria-hidden="true">&#8599;</span></a>' for t,u in socials_list())
     legal=" · ".join(f'<a class="legal-link" href="{u}"><span{f" data-i18n={chr(34)}{k}{chr(34)}" if k else ""}>{t}</span></a>' for t,u,k in (("Privacy","/privacy/","footer_privacy"),("Cookies","/cookies/","footer_cookies"),("Sitemap","/sitemap/","footer_sitemap"),("FAQ","/faq/","footer_faq"),("Changelog","/changelog/","footer_changelog"),("RSS","/feed.xml","")))
-    arrow='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
-    return f'''<footer class="ft" data-reveal>
-<div class="ft-grid">
-<div class="ft-tile ft-mail"><p class="ft-kicker" data-i18n="ft_mail_kicker">Got a project in mind?</p><a class="ft-email" href="mailto:{esc(site["email"])}">{esc(site["email"])}<span aria-hidden="true">&#8599;</span></a><a class="ft-start" href="/start/"><span data-i18n="start_project_btn">Start a project</span><span aria-hidden="true">&#8594;</span></a></div>
-<div class="ft-tile ft-nav"><h3 class="ft-kicker" data-i18n="footer_nav_heading">Navigation</h3><ul>{nav_html}</ul></div>
-<div class="ft-tile ft-soc"><h3 class="ft-kicker" data-i18n="footer_socials_heading">Socials</h3><ul>{socials}</ul></div>
-<div class="ft-tile ft-time"><h3 class="ft-kicker"><i class="live-dot" aria-hidden="true"></i>Lagos, Nigeria</h3><p class="ft-lagos" id="ft-lagos">--:--</p><p class="ft-you" id="visitor-clock-wrap" style="display:none"><span class="ft-you-l" data-i18n="ft_you">Your time</span> <span id="visitor-clock"></span></p></div>
+    return f'''<footer class="fz" data-reveal>
+<p class="sx-label"><i class="sq" aria-hidden="true"></i><span data-i18n="fz_label">Let's talk</span></p>
+<h2 class="fz-big"><span data-i18n="fz_big_a">Got an idea?</span><br><span data-i18n="fz_big_b">Let's make it</span><br><em data-i18n="fz_big_c">real</em></h2>
+<div class="fz-row">
+<p class="fz-sub" data-i18n="footer_cta_sub">Have a custom web app, e-commerce store, WordPress build or digital product in mind? Let's talk about it.</p>
+<div class="fz-contact"><a class="fz-mail" href="mailto:{esc(site["email"])}">{esc(site["email"])}</a><div class="fz-social">{socials}</div></div>
+<a class="fz-circle" href="/start/"><span data-i18n="start_project_btn">Start a project</span></a>
 </div>
-<a href="/" class="ft-word" aria-label="{esc(site["name"])} — home"><span aria-hidden="true">{esc(site["name"])}</span></a>
-<div class="ft-bar"><p class="ft-crafted"><span data-i18n="ft_crafted_pre">Crafted with</span> {SMILE_SVG.format(cls="ft-smile")} <span data-i18n="ft_crafted_by" data-i18n-n="{first}">by {first}</span> · © 2026 <span data-i18n="ft_rights">All Rights Reserved</span></p><p class="ft-legal">{legal}</p><button class="ft-top" type="button" aria-label="Back to top">{arrow}</button></div>
+<div class="fz-bar"><p><span>{esc(site["name"])} — <span data-i18n="fz_role">Developer &amp; Designer</span></span> · <span data-i18n="ft_crafted_pre">Crafted with</span> {SMILE_SVG.format(cls="ft-smile")} <span data-i18n="ft_crafted_by" data-i18n-n="{first}">by {first}</span> · © 2026</p><p class="fz-legal">{legal}</p><p class="fz-you" id="visitor-clock-wrap" style="display:none"><span data-i18n="ft_you">Your time</span> <span id="visitor-clock"></span></p><button class="fz-top ft-top" type="button"><span data-i18n="fz_top">Back to top</span> &#8593;</button></div>
 </footer>'''
 
 # ---------- shared components ----------
@@ -690,31 +676,28 @@ def page_home(projects):
     featured=[p for p in projects if p.get("featured")]
     services=accordion_box(CONFIG["services"])
     reel=home_reel_video(projects)
-    # Hero: a bento grid of the site's framed tiles. Name tile, portrait tile
-    # (black and white, colour on hover, a rotating "available" seal), an
-    # availability tile and a numbers tile. Phones stack them in that order.
-    colour_portrait=about_portrait if about_portrait!=hero_portrait else ""
-    countries=4  # Nigeria, the UK, Canada and the USA (as in the tagline)
-    seal_text="AVAILABLE FOR WORK ✦ OPEN TO PROJECTS ✦"
-    body=f'''<section class="container container-xl hero hb" data-reveal>
-<div class="hb-tile hb-name">
-<div class="hb-namehead"><span class="hero-logo"><img src="/assets/theme/logo-mark.svg" alt="{esc(site["name"])} logo" width="112" height="123" fetchpriority="high"></span><span class="hb-role">Full-Stack Developer · Web Designer</span></div>
-<p class="t-xl tagline" data-i18n="hero_tagline">Hey there! I'm a Full-Stack Web Developer &amp; Web Designer with 5+ years of experience building digital products for clients across Nigeria, the UK, Canada and the USA.</p>
-<h1 class="h1" data-split-text>{esc(site["name"])}</h1>
+    # Hero: full-height black-and-white portrait on the right, fading into
+    # the page; the name huge and dot-matrix top-left with its pronunciation;
+    # a strap line, a short intro and availability along the bottom.
+    first,last=(site["name"].split()+[""])[:2]
+    body=f'''<section class="hx">
+<div class="hx-photo" aria-hidden="true"><img src="{esc(hero_portrait)}" alt="" fetchpriority="high"></div>
+<div class="hx-top">
+<h1 class="hx-name" aria-label="{esc(site["name"])}"><span>{esc(first)}</span><span>{esc(last)}</span></h1>
 <div class="name-entry" aria-label="How to say my name">
 <p class="name-head"><span class="name-phon"><span class="name-label" data-i18n="pron_label">Pronounced:</span> /ore-dune-are-your · bore-lah-rin-wah/</span> <i class="name-pos" data-i18n="pron_pos">noun</i></p>
-<p class="name-def"><b>1.</b> <span data-i18n="pron_def">a full-stack web developer and web designer who bridges design and code.</span></p>
 <p class="name-origin" data-i18n="pron_origin">Yoruba · Ọdúnayọ̀, “a year of joy”</p>
 </div>
 </div>
-<figure class="hb-tile hb-photo"><img class="hb-bw" src="{esc(hero_portrait)}" alt="{esc(site["name"])}" fetchpriority="high">{f'<img class="hb-col" src="{esc(colour_portrait)}" alt="" aria-hidden="true">' if colour_portrait else ""}
-<svg class="hb-seal" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="hbSeal" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs><circle cx="60" cy="60" r="59" class="hb-seal-bg"/><text textLength="286" lengthAdjust="spacingAndGlyphs"><textPath href="#hbSeal" textLength="286" lengthAdjust="spacingAndGlyphs">{seal_text}</textPath></text><circle cx="60" cy="60" r="7" class="hb-seal-dot"/></svg>
-<figcaption class="hb-cap"><span>{esc(site["name"])}</span><span class="hb-clock">Lagos <b id="hb-time">--:--</b></span></figcaption></figure>
-<div class="hb-tile hb-avail"><a class="btn btn-live" href="/contact/"><i class="live-dot" aria-hidden="true"></i><span data-i18n="hero_badge">Available for work</span></a><p class="hb-avail-sub" data-i18n="hb_avail_sub">Booking new projects now: websites, web apps, stores and plugins.</p><a class="hb-go" href="/start/"><span data-i18n="start_project_btn">Start a project</span><span aria-hidden="true">&#8594;</span></a></div>
-<div class="hb-tile hb-nums"><div><b>5+</b><span data-i18n="hb_years">years building</span></div><div><b>{len(projects)}</b><span data-i18n="hb_projects">projects shipped</span></div><div><b>{countries}</b><span data-i18n="hb_countries">countries served</span></div></div>
+<div class="hx-foot">
+<p class="hx-strap"><span data-i18n="hx_strap_a">Bridging design</span><br><em data-i18n="hx_strap_b">and code</em></p>
+<p class="hx-col" data-i18n="hero_tagline">Hey there! I'm a Full-Stack Web Developer &amp; Web Designer with 5+ years of experience building digital products for clients across Nigeria, the UK, Canada and the USA.</p>
+<p class="hx-col"><a class="hx-avail" href="/start/"><i class="live-dot" aria-hidden="true"></i><span data-i18n="hero_badge">Available for work</span> &#8594;</a><span class="hx-based" data-i18n="hx_based">Based in Lagos, Nigeria. Working with clients worldwide.</span></p>
+<span class="hx-scroll" aria-hidden="true" data-i18n="hx_scroll">Scroll</span>
+</div>
 </section>
 
-{marquee(["Full-Stack Developer","Web Designer","React","Node.js","WordPress","Shopify"])}
+'''+f'''{marquee(["Full-Stack Developer","Web Designer","React","Node.js","WordPress","Shopify"])}
 
 <section class="container container-lg" style="align-items:center" data-reveal>
 <h2 class="h2 text-center" data-i18n="featured_heading">Featured Works</h2>
