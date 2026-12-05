@@ -345,7 +345,7 @@ body.scrolled .nav{background:color-mix(in oklch,var(--ink) 88%,transparent);-we
 .mx-cta{margin-left:auto;font-family:var(--grunge);text-transform:uppercase;font-size:1.25rem;padding:.6rem 1.2rem .5rem;border-radius:999px;background:var(--paper);color:var(--ink);transition:transform .2s,background .2s}
 .mx-cta:hover{transform:translateY(-2px) rotate(-1deg);background:var(--map);color:#0b0b0b}
 .mx-controls{display:flex;align-items:center;gap:.5rem}
-.mx-controls .lang-menu{right:auto;left:0;top:auto;bottom:calc(100% + 8px)}
+.mx-top .lang-menu{left:auto;right:0;bottom:auto;top:calc(100% + 8px)}
 @media(min-width:1024px){
   .mx-body{grid-template-columns:1fr 19rem;gap:4rem}
   .mx-latest{display:flex;flex-direction:column;gap:.8rem;margin-top:1.4rem;color:var(--paper)}
@@ -357,7 +357,7 @@ body.scrolled .nav{background:color-mix(in oklch,var(--ink) 88%,transparent);-we
   .mx-latest:hover img{transform:scale(1.05)}
   .mx-latest:hover b{color:var(--map)}
 }
-@media(max-width:1023px){.mx-ghost{display:none}.mx-controls{width:100%;justify-content:space-between}.mx-cta{margin-left:0}}
+@media(max-width:1023px){.mx-ghost{display:none}.mx-cta{margin-left:0}}
 @media(max-width:599px){
   .mx-close{height:36px;padding:0 .75rem 0 .9rem}
   .mx-index{margin-top:1.4rem}
@@ -365,8 +365,11 @@ body.scrolled .nav{background:color-mix(in oklch,var(--ink) 88%,transparent);-we
   .mx-desc{grid-column:2;text-align:left;opacity:1;transform:none;font-size:.6rem;margin-top:-.2rem;padding-bottom:.2rem}
   .mx-word{font-size:clamp(2.2rem,7.4vh,3.2rem);text-shadow:1px 1px 0 var(--ext),2px 2px 0 var(--ext),3px 3px 0 var(--ext)}
   .mx-list a:active .mx-word{color:var(--map)}
-  .mx-foot{flex-direction:column;align-items:flex-start;gap:.9rem}
-  .mx-cta{width:100%;text-align:center}
+  .mx-foot{flex-direction:column;align-items:stretch;gap:1.1rem;padding-top:1.2rem;border-top:1px solid var(--mx-line)}
+  .mx-mail{align-self:flex-start;font-size:1rem}
+  .mx-social{gap:.5rem 1.1rem}
+  .mx-top{gap:.6rem}
+  .mx-cta{width:100%;text-align:center;margin-top:.2rem;padding:.8rem 1.2rem .7rem}
 }
 @media(max-width:599px) and (max-height:700px){.mx-desc{display:none}}
 @media(prefers-reduced-motion:reduce){
@@ -418,7 +421,7 @@ body.menu-open{overflow:hidden}
    switcher sits on the right (header, landing banner), left-aligned in the
    mobile menu where it sits top-left — so it never hangs off-centre. */
 .lang-menu{display:none;position:absolute;top:calc(100% + .45rem);right:0;min-width:max(100%,8.25rem);flex-direction:column;padding:.3rem;background:var(--ink);border:2px solid var(--paper);border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.45);z-index:50}
-.mx-controls .lang-menu{right:auto;left:0;top:auto;bottom:calc(100% + 8px)}
+.mx-top .lang-menu{left:auto;right:0;bottom:auto;top:calc(100% + 8px)}
 .lang-switcher.open .lang-menu{display:flex}
 .lang-option{width:100%;text-align:left;padding:.5rem .75rem;border-radius:10px;background:transparent;color:var(--paper);font-family:var(--mono);font-size:.8rem;cursor:pointer;transition:background .2s,color .2s}
 .lang-option:hover{background:var(--paper);color:var(--ink)}
@@ -1242,7 +1245,7 @@ html,body{max-width:100%;overflow-x:clip}
 @media(max-width:599px){.hx-name{font-size:clamp(3.4rem,17.5vw,5.2rem)}}
 
 /* ============ WORKS HERO: drifting wall of project tiles ============ */
-.wx{position:relative;width:100vw;margin-left:calc(50% - 50vw);margin-top:-96px;min-height:clamp(560px,88svh,900px);display:grid;place-items:center;padding:calc(96px + 2rem) var(--canvas-pad) 4rem;overflow:hidden;isolation:isolate;text-align:center}
+.wx{position:relative;width:100vw;margin-left:calc(50% - 50vw);margin-top:-96px;min-height:max(560px,100svh);display:grid;place-items:center;padding:calc(96px + 2rem) var(--canvas-pad) 4rem;overflow:hidden;isolation:isolate;text-align:center}
 .wx-wall{position:absolute;inset:-18% -12%;display:flex;gap:14px;transform:rotate(-9deg);pointer-events:none}
 .wx-col{flex:1;min-width:0}
 .wx-track{display:flex;flex-direction:column;animation:wx-drift calc(70s + var(--c)*9s) linear infinite;will-change:transform}
@@ -1277,3 +1280,13 @@ html,body{max-width:100%;overflow-x:clip}
 }
 @media(prefers-reduced-motion:reduce){.wx-track{animation:none}}
 .wx.is-live .wx-img{opacity:0;transition:opacity .7s ease}.wx.is-live .wx-img.is-in{opacity:1}
+
+/* narrow phones: close is icon-only */
+@media(max-width:360px){.mx-close .menu-word{display:none}.mx-close{padding:0 .7rem}.mx-top{gap:.45rem}}
+/* hero scroll cue on the tile-wall heroes */
+.wx-scroll{position:absolute;left:50%;bottom:calc(1.4rem + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.6rem;font-family:var(--mono);font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;color:var(--paper);opacity:.8}
+.wx-scroll i{position:relative;display:block;width:1px;height:46px;background:color-mix(in oklch,var(--paper) 22%,transparent);overflow:hidden}
+.wx-scroll i:after{content:"";position:absolute;left:0;top:0;width:100%;height:40%;background:var(--map);animation:wx-cue 1.8s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes wx-cue{0%{transform:translateY(-100%)}100%{transform:translateY(260%)}}
+@media(prefers-reduced-motion:reduce){.wx-scroll i:after{animation:none;transform:none}}
+@media(max-height:600px){.wx-scroll i{height:30px}}

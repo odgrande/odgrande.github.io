@@ -240,10 +240,10 @@ def nav(current="/"):
     return f'''<nav class="nav">{brand}<div class="nav-ctrls">{ctrls}</div><button class="menu-btn" type="button" id="nav-toggle" aria-label="Open the menu"><span class="menu-word" data-i18n="menu_label">Menu</span>{menu_icon}</button></nav>
 <div class="menu-x" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Site menu" aria-hidden="true">
 <div class="mx-shutters" aria-hidden="true">{shutters}</div><div class="mx-ghost" aria-hidden="true"></div>
-<div class="mx-top">{brand}<button class="mx-close" type="button" id="mobile-close" aria-label="Close the menu"><span class="menu-word" data-i18n="menu_close">Close</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+<div class="mx-top">{brand}<div class="nav-ctrls mx-controls">{ctrls}</div><button class="mx-close" type="button" id="mobile-close" aria-label="Close the menu"><span class="menu-word" data-i18n="menu_close">Close</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
 <div class="mx-index"><span><i class="sq" aria-hidden="true"></i>Index</span><span class="mx-clock">Lagos <b id="mx-time">--:--</b></span></div>
 <div class="mx-body"><nav class="mx-stage" aria-label="Main"><ol class="mx-list">{items}</ol></nav>{latest}</div>
-<div class="mx-foot"><a class="mx-mail" href="mailto:{esc(s["email"])}">{esc(s["email"])}</a><div class="mx-social">{socials}</div><a class="mx-cta" href="/start/"><span data-i18n="bf_title">Start a project</span> &#8594;</a><div class="mx-controls">{ctrls}</div></div>
+<div class="mx-foot"><a class="mx-mail" href="mailto:{esc(s["email"])}">{esc(s["email"])}</a><div class="mx-social">{socials}</div><a class="mx-cta" href="/start/"><span data-i18n="bf_title">Start a project</span> &#8594;</a></div>
 </div>'''
 
 def preloader():
@@ -765,7 +765,7 @@ def tile_hero(images,label_key,label,title_html,intro_html,dim=False):
 <p class="sx-label"><i class="sq" aria-hidden="true"></i><span data-i18n="{label_key}">{label}</span></p>
 {title_html}
 {intro_html}
-</div></section>'''
+</div><span class="wx-scroll" aria-hidden="true"><span data-i18n="hx_scroll">Scroll</span><i></i></span></section>'''
 
 def page_works(projects):
     covers=[(p.get("featuredHomeImage") or p["images"][0]) for p in projects if p.get("images")]
@@ -937,19 +937,18 @@ def page_about():
         f'<span class="word-n" aria-hidden="true">{i+1:02d} / {len(tlist):02d}</span></figcaption></figure>'
         for i,t in enumerate(tlist))
     video_html=f'<div class="video-frame"><video controls preload="metadata" playsinline poster="/assets/theme/video-poster.svg"><source src="{esc(video)}"></video></div>' if video else ""
-    wall=[x for x in archive_images()+personal_images() if x!=portrait]
+    wall=[x for x in archive_images()+personal_images() if x not in (portrait,magic_hero)]
     wall=list(dict.fromkeys(wall))
     body=f'''{tile_hero(wall,"ax_label","The person behind the code",
     f'<h1 class="wx-title wx-title-md"><span data-i18n="about_meet">Meet</span> {esc(site["name"].split()[0])}</h1>',
     '<p class="wx-intro" data-i18n="about_bio_text">Full-Stack Web Developer and Web Designer with 5+ years of experience building and maintaining digital products for clients across Nigeria, the UK, Canada and the USA.</p>',dim=True)}
 <section class="container container-xl" data-reveal>
-{f'<div class="magic-hero">{image_frame(magic_hero,"Let\'s create magic together")}</div>' if magic_hero else ""}
 <div class="split">
 <div class="split-copy">
 <p class="t-xl" data-i18n="about_build_text">I build, customize and maintain websites for businesses, organizations and digital products.</p>
 <p class="t-sm" data-i18n="about_work_text">My work sits between visual implementation and practical engineering. I build custom front-ends and back-ends from scratch, and I'm just as comfortable inside WordPress, Shopify and Webflow when a platform is the fastest route to a great result.</p>
 </div>
-<div class="split-photo">{image_frame(portrait,site["name"],"portrait")}</div>
+<div class="split-photo">{image_frame(magic_hero or portrait,"Odunayo Bolarinwa: let's create magic together","portrait")}</div>
 </div>
 </section>
 
