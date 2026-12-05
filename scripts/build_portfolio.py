@@ -176,8 +176,8 @@ def head(title,desc,canonical):
 <meta property="og:title" content="{full}"><meta property="og:description" content="{esc(desc)}">
 <meta property="og:image" content="https://odunayobolarinwa.com/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Odunayo Bolarinwa, Odgrande Digital CEO: Let's create magic together">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@ceodgrande"><meta name="twitter:title" content="{full}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="https://odunayobolarinwa.com/og-image.jpg">
+<link rel="preload" href="/assets/theme/fonts/road-rage-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/theme/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/theme/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/theme/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/assets/css/styles.css?v={ASSET_V['css']}">
 <script src="/assets/js/vendor/gsap.min.js" defer></script>
@@ -219,16 +219,17 @@ MENU_DESC={"home":"Where it all starts","works":"Projects & case studies","about
 LATEST={}
 
 def nav(current="/"):
-    # Header (all pages): the OD mark + name on the left; on desktop plain
-    # text links and the small site controls on the right; on phones a
-    # "MENU" button with a green square. MENU opens #mobile-menu, a
-    # full-screen index: huge numbered words between thin rules, the newest
-    # project as a card (desktop), then email, socials and controls. The
-    # section you're in (project pages count as Works) is aria-current.
+    # Header (all pages): the OD mark + name on the left, the small site
+    # controls and the MENU pill on the right (every screen size). MENU opens
+    # #mobile-menu full screen: five shutters drop, then an index of huge
+    # numbered words stands up in 3D between thin rules (the hovered word
+    # ghosted giant behind on desktop), the newest project as a card, then
+    # email, socials and controls. The section you're in is aria-current.
     def cur(u):
         return ' aria-current="page"' if (current==u if u=="/" else current.startswith(u)) else ""
     s=CONFIG["site"]; name=esc(s["name"])
-    links="".join(f'<a href="{u}"{cur(u)}><span data-i18n="nav_{k}">{t.title()}</span></a>' for (t,u),k in zip(NAV_LINKS,NAV_KEYS) if u!="/")
+    menu_icon='<svg viewBox="0 0 16 16" class="hamburger-icon" aria-hidden="true"><rect class="menu-bar menu-bar-1" x="1" y="4" width="14" height="2" rx="1"/><rect class="menu-bar menu-bar-2" x="1" y="10" width="9" height="2" rx="1"/></svg>'
+    shutters="".join(f'<i style="--i:{i}"></i>' for i in range(5))
     items="".join(f'''<li style="--i:{i}"><a href="{u}"{cur(u)}><span class="mx-n">0{i+1}</span><span class="mx-word" data-i18n="nav_{k}">{t.title()}</span><span class="mx-desc" data-i18n="menu_d_{k}">{esc(MENU_DESC[k])}</span></a></li>''' for i,((t,u),k) in enumerate(zip(NAV_LINKS,NAV_KEYS)))
     socials="".join(f'<a href="{esc(s[k])}" target="_blank" rel="noopener">{lbl} <span aria-hidden="true">&#8599;</span></a>' for k,lbl in (("linkedin","LinkedIn"),("github","GitHub"),("instagram","Instagram"),("twitter","X")) if s.get(k))
     brand=f'<a href="/" class="brand" aria-label="{name} — home"><img src="/assets/theme/logo-mark.svg" alt="" width="112" height="123"><span>{name}</span></a>'
@@ -236,9 +237,10 @@ def nav(current="/"):
     latest=(f'<a class="mx-latest" href="/works/{esc(lp["slug"])}/"><span class="mx-kicker"><i class="sq" aria-hidden="true"></i><span data-i18n="menu_latest">Latest work</span></span><span class="mx-latest-img"><img src="{esc(lp["images"][0])}" alt="" loading="lazy"></span>'
             f'<b>{esc(lp["title"])}</b><span class="mx-latest-cat">{esc(lp["category"])} &#8599;</span></a>') if lp.get("images") else ""
     ctrls=f'{sound_toggle()}{xray_toggle()}{theme_toggle()}{lang_switcher()}'
-    return f'''<nav class="nav">{brand}<div class="nav-links">{links}</div><div class="nav-ctrls">{ctrls}</div><button class="menu-btn" type="button" id="nav-toggle" aria-label="Open the menu"><i class="sq" aria-hidden="true"></i><span class="menu-word" data-i18n="menu_label">Menu</span></button></nav>
+    return f'''<nav class="nav">{brand}<div class="nav-ctrls">{ctrls}</div><button class="menu-btn" type="button" id="nav-toggle" aria-label="Open the menu"><span class="menu-word" data-i18n="menu_label">Menu</span>{menu_icon}</button></nav>
 <div class="menu-x" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Site menu" aria-hidden="true">
-<div class="mx-top">{brand}<button class="mx-close" type="button" id="mobile-close" aria-label="Close the menu"><i class="dm" aria-hidden="true"></i><span class="menu-word" data-i18n="menu_close">Close</span></button></div>
+<div class="mx-shutters" aria-hidden="true">{shutters}</div><div class="mx-ghost" aria-hidden="true"></div>
+<div class="mx-top">{brand}<button class="mx-close" type="button" id="mobile-close" aria-label="Close the menu"><span class="menu-word" data-i18n="menu_close">Close</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
 <div class="mx-index"><span><i class="sq" aria-hidden="true"></i>Index</span><span class="mx-clock">Lagos <b id="mx-time">--:--</b></span></div>
 <div class="mx-body"><nav class="mx-stage" aria-label="Main"><ol class="mx-list">{items}</ol></nav>{latest}</div>
 <div class="mx-foot"><a class="mx-mail" href="mailto:{esc(s["email"])}">{esc(s["email"])}</a><div class="mx-social">{socials}</div><a class="mx-cta" href="/start/"><span data-i18n="bf_title">Start a project</span> &#8594;</a><div class="mx-controls">{ctrls}</div></div>
