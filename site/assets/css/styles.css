@@ -265,7 +265,9 @@ main{display:flex;flex-direction:column;gap:6rem;padding-bottom:2rem}
 .nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:1rem;padding:1.1rem var(--canvas-pad);transition:background .3s,padding .3s}
 body.scrolled .nav{background:color-mix(in oklch,var(--ink) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding-top:.75rem;padding-bottom:.75rem}
 .brand{display:inline-flex;align-items:center;gap:.6rem;margin-right:auto;font-family:var(--grunge);font-size:1.25rem;letter-spacing:.02em;text-transform:uppercase;line-height:1;color:var(--paper)}
-.brand img{height:30px;width:auto;display:block}
+.brand img{height:38px;width:auto;display:block;transition:transform .3s ease}
+.brand:hover img{transform:rotate(-6deg) scale(1.05)}
+@media(max-width:767px){.brand img{height:34px}}
 [data-theme="light"] .brand img{filter:invert(1)}
 .nav-ctrls{display:flex;align-items:center;gap:.4rem}
 .nav-ctrls .sound-toggle,.nav-ctrls .xray-toggle,.nav-ctrls .theme-toggle{width:28px;height:28px;border-width:1.5px;font-size:.7rem}
@@ -282,7 +284,7 @@ body.scrolled .nav{background:color-mix(in oklch,var(--ink) 88%,transparent);-we
 .menu-btn:hover .menu-bar-2,.menu-btn:focus-visible .menu-bar-2{transform:scaleX(1.56)}
 .menu-btn:active{transform:scale(.92)}
 .menu-word{font-family:var(--grunge);font-size:1.15rem;text-transform:uppercase;line-height:1;letter-spacing:.04em;padding-top:2px}
-@media(max-width:767px){.brand span{display:none}.menu-btn{height:36px;padding:0 .8rem 0 .9rem}.menu-word{font-size:1rem}}
+@media(max-width:767px){.menu-btn{height:36px;padding:0 .8rem 0 .9rem}.menu-word{font-size:1rem}}
 @media(max-width:380px){.nav{gap:.5rem}.nav-ctrls{gap:.3rem}.nav-ctrls .lang-toggle{padding:0 .4rem}.menu-btn{padding:0 .65rem 0 .75rem}}
 
 /* ============ MENU: full-screen index ============
@@ -292,7 +294,9 @@ body.scrolled .nav{background:color-mix(in oklch,var(--ink) 88%,transparent);-we
    beside it. Phones: the same list as full-width slabs; drag down to close. */
 .menu-x{--mx-line:color-mix(in oklch,var(--paper) 16%,transparent);position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;color:var(--paper);padding:1.1rem var(--canvas-pad) calc(1.2rem + env(safe-area-inset-bottom));
   visibility:hidden;pointer-events:none;overflow-x:hidden;overflow-y:auto;transform:translateY(var(--drag,0px));transition:visibility 0s .8s}
-.menu-x.open{visibility:visible;pointer-events:auto;transition:none}
+.menu-x.open{visibility:visible;pointer-events:auto;transition:none;animation:mx-solid 0s .75s forwards}
+/* the swipe transform makes the fixed shutters scroll with the panel on short phones, so lay a solid fill once they've closed in */
+@keyframes mx-solid{to{background-color:var(--ink)}}
 .mx-shutters{position:fixed;inset:0;display:flex;z-index:-1}
 .mx-shutters i{flex:1;background:var(--ink);transform:scaleY(0);transform-origin:50% 0;transition:transform .5s cubic-bezier(.7,0,.2,1) calc(var(--i)*55ms);margin-right:-1px}
 .menu-x.open .mx-shutters i{transform:scaleY(1)}
@@ -355,7 +359,6 @@ body.scrolled .nav{background:color-mix(in oklch,var(--ink) 88%,transparent);-we
 }
 @media(max-width:1023px){.mx-ghost{display:none}.mx-controls{width:100%;justify-content:space-between}.mx-cta{margin-left:0}}
 @media(max-width:599px){
-  .mx-top .brand span{display:inline}
   .mx-close{height:36px;padding:0 .75rem 0 .9rem}
   .mx-index{margin-top:1.4rem}
   .mx-list a{grid-template-columns:2.2rem 1fr;padding:.3rem 0}
@@ -480,7 +483,8 @@ body.menu-open{overflow:hidden}
 .hx .name-phon{color:var(--paper)}
 .hx .name-pos{font-style:italic}
 .hx-foot{display:grid;grid-template-columns:1fr;gap:1.2rem;align-items:end}
-.hx-strap{margin:0;font-family:var(--grunge);text-transform:uppercase;font-size:clamp(2rem,4.2vw,3.2rem);line-height:.95}
+/* The strap line is in the site's own display face (Road Rage), not the hero name's. */
+.hx-strap{margin:0;font-family:"Road Rage",cursive;text-transform:uppercase;font-size:clamp(2.2rem,4.4vw,3.4rem);line-height:.95}
 .hx-strap em{font-style:normal;color:var(--map)}
 .hx-col{margin:0;font-family:var(--sans);font-size:.98rem;line-height:1.6;color:color-mix(in oklch,var(--paper) 72%,var(--ink));max-width:26rem;display:flex;flex-direction:column;gap:.5rem}
 .hx-avail{display:inline-flex;align-items:center;gap:.55rem;font-weight:600;color:var(--paper);transition:color .2s}
@@ -1236,3 +1240,40 @@ html,body{max-width:100%;overflow-x:clip}
 :root{--img-rest:grayscale(100%) contrast(1.05) brightness(.82)}
 /* Phones: a bigger name in the hero. */
 @media(max-width:599px){.hx-name{font-size:clamp(3.4rem,17.5vw,5.2rem)}}
+
+/* ============ WORKS HERO: drifting wall of project tiles ============ */
+.wx{position:relative;width:100vw;margin-left:calc(50% - 50vw);margin-top:-96px;min-height:clamp(560px,88svh,900px);display:grid;place-items:center;padding:calc(96px + 2rem) var(--canvas-pad) 4rem;overflow:hidden;isolation:isolate;text-align:center}
+.wx-wall{position:absolute;inset:-18% -12%;display:flex;gap:14px;transform:rotate(-9deg);pointer-events:none}
+.wx-col{flex:1;min-width:0}
+.wx-track{display:flex;flex-direction:column;animation:wx-drift calc(70s + var(--c)*9s) linear infinite;will-change:transform}
+.wx-col:nth-child(even) .wx-track{animation-direction:reverse}
+.wx-col:nth-child(3n) .wx-track{animation-duration:calc(54s + var(--c)*5s)}
+.wx-tile{display:block;padding-bottom:14px}
+.wx-tile img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px;filter:grayscale(1) contrast(1.08) brightness(.92)}
+@keyframes wx-drift{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+/* no vignette shape: straight fades from all four edges (on an unrotated wrapper), so the tiles simply brighten toward the middle */
+.wx-bg{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 32%,#000 68%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 30%,#000 66%,transparent 100%);
+  -webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0%,#000 32%,#000 68%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 30%,#000 66%,transparent 100%);mask-composite:intersect}
+.wx:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:color-mix(in oklch,var(--ink) 42%,transparent)}.wx-in{display:flex;flex-direction:column;align-items:center;gap:1rem;max-width:44rem}
+.wx-title{margin:0;font-family:var(--grunge);font-weight:400;text-transform:uppercase;font-size:clamp(5rem,17vw,13.5rem);line-height:.85;letter-spacing:.01em;color:var(--paper);text-shadow:0 10px 60px color-mix(in oklch,var(--ink) 85%,transparent)}
+.wx-intro{margin:0;font-family:var(--mono);font-size:clamp(.95rem,1.4vw,1.1rem);line-height:1.6;color:var(--paper);max-width:32rem;text-shadow:0 2px 18px var(--ink)}
+.wx .sx-label{color:var(--paper)}
+.wx.wx-dim:before{background:color-mix(in oklch,var(--ink) 64%,transparent)}
+.wx-dim .wx-tile img{filter:grayscale(1) contrast(1.05) brightness(.72)}
+:root[data-theme="light"] .wx.wx-dim:before{background:color-mix(in oklch,var(--ink) 84%,transparent)}
+:root[data-theme="light"] .wx.wx-dim .wx-tile img{filter:grayscale(1) contrast(1) brightness(1)}
+.wx-title-md{font-size:clamp(3.2rem,10.5vw,9rem);line-height:.9}
+/* portraits: keep them crisp, not dimmed like the rest of the gallery */
+.image-frame.portrait .frame-box img{filter:grayscale(1) contrast(1.06)!important}
+:root[data-theme="light"] .wx-tile img{filter:grayscale(1) contrast(1.02) brightness(1.02)}
+:root[data-theme="light"] .wx:before{background:color-mix(in oklch,var(--ink) 58%,transparent)}
+@media(max-width:767px){
+  .wx{min-height:100svh;padding-bottom:2.5rem}
+  .wx-wall{inset:-10% -30%;gap:10px}
+  .wx-tile{padding-bottom:10px}
+  .wx-tile img{border-radius:8px}
+  .wx-col:nth-child(n+6){display:none}
+}
+@media(prefers-reduced-motion:reduce){.wx-track{animation:none}}
+.wx.is-live .wx-img{opacity:0;transition:opacity .7s ease}.wx.is-live .wx-img.is-in{opacity:1}

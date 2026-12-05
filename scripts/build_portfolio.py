@@ -232,7 +232,7 @@ def nav(current="/"):
     shutters="".join(f'<i style="--i:{i}"></i>' for i in range(5))
     items="".join(f'''<li style="--i:{i}"><a href="{u}"{cur(u)}><span class="mx-n">0{i+1}</span><span class="mx-word" data-i18n="nav_{k}">{t.title()}</span><span class="mx-desc" data-i18n="menu_d_{k}">{esc(MENU_DESC[k])}</span></a></li>''' for i,((t,u),k) in enumerate(zip(NAV_LINKS,NAV_KEYS)))
     socials="".join(f'<a href="{esc(s[k])}" target="_blank" rel="noopener">{lbl} <span aria-hidden="true">&#8599;</span></a>' for k,lbl in (("linkedin","LinkedIn"),("github","GitHub"),("instagram","Instagram"),("twitter","X")) if s.get(k))
-    brand=f'<a href="/" class="brand" aria-label="{name} — home"><img src="/assets/theme/logo-mark.svg" alt="" width="112" height="123"><span>{name}</span></a>'
+    brand=f'<a href="/" class="brand" aria-label="{name} — home"><img src="/assets/theme/logo-mark.svg" alt="" width="112" height="123"></a>'
     lp=LATEST
     latest=(f'<a class="mx-latest" href="/works/{esc(lp["slug"])}/"><span class="mx-kicker"><i class="sq" aria-hidden="true"></i><span data-i18n="menu_latest">Latest work</span></span><span class="mx-latest-img"><img src="{esc(lp["images"][0])}" alt="" loading="lazy"></span>'
             f'<b>{esc(lp["title"])}</b><span class="mx-latest-cat">{esc(lp["category"])} &#8599;</span></a>') if lp.get("images") else ""
@@ -360,7 +360,7 @@ def footer():
 <div class="fz-contact"><a class="fz-mail" href="mailto:{esc(site["email"])}">{esc(site["email"])}</a><div class="fz-social">{socials}</div></div>
 <a class="fz-circle" href="/start/"><span data-i18n="start_project_btn">Start a project</span></a>
 </div>
-<div class="fz-bar"><p><span>{esc(site["name"])} — <span data-i18n="fz_role">Developer &amp; Designer</span></span> · <span data-i18n="ft_crafted_pre">Crafted with</span> {SMILE_SVG.format(cls="ft-smile")} <span data-i18n="ft_crafted_by" data-i18n-n="{first}">by {first}</span> · © 2026</p><p class="fz-legal">{legal}</p><p class="fz-you" id="visitor-clock-wrap" style="display:none"><span data-i18n="ft_you">Your time</span> <span id="visitor-clock"></span></p><button class="fz-top ft-top" type="button"><span data-i18n="fz_top">Back to top</span> &#8593;</button></div>
+<div class="fz-bar"><p><span data-i18n="ft_crafted_pre">Crafted with</span> {SMILE_SVG.format(cls="ft-smile")} <span data-i18n="ft_crafted_by" data-i18n-n="{first}">by {first}</span> · © 2026</p><p class="fz-legal">{legal}</p><p class="fz-you" id="visitor-clock-wrap" style="display:none"><span id="visitor-clock"></span></p><button class="fz-top ft-top" type="button"><span data-i18n="fz_top">Back to top</span> &#8593;</button></div>
 </footer>'''
 
 # ---------- shared components ----------
@@ -389,7 +389,9 @@ def image_frame(src,alt,cls="",sub="",eager=None):
     # first; everything further down loads lazily.
     if eager is None: eager="portrait" in cls
     load='loading="eager" fetchpriority="high"' if eager else 'loading="lazy"'
-    return f'''<div class="image-frame {cls}">{wa_barcode()}<div class="frame-box"><img src="{esc(src)}" alt="{esc(alt)}" {load}></div></div>'''
+    # portraits are shown large on high-density screens: let them pick the 1600px file
+    sz=' sizes="(max-width: 700px) 100vw, 1200px"' if "portrait" in cls else ""
+    return f'''<div class="image-frame {cls}">{wa_barcode()}<div class="frame-box"><img{sz} src="{esc(src)}" alt="{esc(alt)}" {load}></div></div>'''
 
 MQ_KEYS={"Full-Stack Developer":"mq_fullstack","Web Designer":"mq_webdesigner","Let's Build Something Great":"mq_build","Open For Work":"mq_open","4 Countries":"mq_countries","Zero Templates":"mq_zero"}
 # Shipped projects, including the custom Shopify Liquid / WordPress themes and
@@ -745,11 +747,30 @@ def page_home(projects):
 </section>'''
     return shell("Home",site["description"],body,"/")
 
+def tile_wall(images):
+    # Hero backdrop: images as tiles stacked in columns that drift up/down at
+    # different speeds. CSS fades the wall out toward every edge (straight
+    # fades, no vignette shape) so the middle is where it's brightest.
+    if not images:return ""
+    images=images[:20]  # 20 unique tiles is plenty for the wall and keeps it light
+    n=len(images);cols=[]
+    for c in range(7):
+        pick=[images[(c*3+i*(7 if n>7 else 1))%n] for i in range(6)]
+        tiles="".join(f'<span class="wx-tile"><img class="wx-img" src="{esc(s)}" alt="" width="360" height="450" decoding="async" fetchpriority="low" loading="eager"></span>' for s in pick)
+        cols.append(f'<div class="wx-col" style="--c:{c}"><div class="wx-track">{tiles}{tiles}</div></div>')
+    return f'<div class="wx-bg" aria-hidden="true"><div class="wx-wall">{"".join(cols)}</div></div>'
+
+def tile_hero(images,label_key,label,title_html,intro_html,dim=False):
+    return f'''<section class="wx{" wx-dim" if dim else ""}">{tile_wall(images)}<div class="wx-in" data-reveal>
+<p class="sx-label"><i class="sq" aria-hidden="true"></i><span data-i18n="{label_key}">{label}</span></p>
+{title_html}
+{intro_html}
+</div></section>'''
+
 def page_works(projects):
-    body=f'''<section class="container container-lg" style="align-items:center" data-reveal>
-<h1 class="h1 text-center" data-i18n="works_heading">Works</h1>
-<p class="t-sm text-center" data-i18n="works_intro" data-i18n-n="{PROJECT_COUNT}">{PROJECT_COUNT} projects: custom builds, online stores and brands.</p>
-</section>
+    covers=[(p.get("featuredHomeImage") or p["images"][0]) for p in projects if p.get("images")]
+    body=f'''{tile_hero(covers,"wx_label","Selected work",'<h1 class="wx-title" data-i18n="works_heading">Works</h1>',
+    f'<p class="wx-intro" data-i18n="works_intro" data-i18n-n="{PROJECT_COUNT}">{PROJECT_COUNT} projects: custom builds, online stores and brands.</p>')}
 
 {marquee([f"{PROJECT_COUNT} Projects","4 Countries","Zero Templates"])}
 
@@ -916,14 +937,17 @@ def page_about():
         f'<span class="word-n" aria-hidden="true">{i+1:02d} / {len(tlist):02d}</span></figcaption></figure>'
         for i,t in enumerate(tlist))
     video_html=f'<div class="video-frame"><video controls preload="metadata" playsinline poster="/assets/theme/video-poster.svg"><source src="{esc(video)}"></video></div>' if video else ""
-    body=f'''<section class="container container-xl" data-reveal>
-<h1 class="h1 text-center"><span data-i18n="about_meet">Meet</span> {esc(site["name"].split()[0])}</h1>
+    wall=[x for x in archive_images()+personal_images() if x!=portrait]
+    wall=list(dict.fromkeys(wall))
+    body=f'''{tile_hero(wall,"ax_label","The person behind the code",
+    f'<h1 class="wx-title wx-title-md"><span data-i18n="about_meet">Meet</span> {esc(site["name"].split()[0])}</h1>',
+    '<p class="wx-intro" data-i18n="about_bio_text">Full-Stack Web Developer and Web Designer with 5+ years of experience building and maintaining digital products for clients across Nigeria, the UK, Canada and the USA.</p>',dim=True)}
+<section class="container container-xl" data-reveal>
 {f'<div class="magic-hero">{image_frame(magic_hero,"Let\'s create magic together")}</div>' if magic_hero else ""}
 <div class="split">
 <div class="split-copy">
 <p class="t-xl" data-i18n="about_build_text">I build, customize and maintain websites for businesses, organizations and digital products.</p>
 <p class="t-sm" data-i18n="about_work_text">My work sits between visual implementation and practical engineering. I build custom front-ends and back-ends from scratch, and I'm just as comfortable inside WordPress, Shopify and Webflow when a platform is the fastest route to a great result.</p>
-<p class="t-sm" data-i18n="about_bio_text">Full-Stack Web Developer and Web Designer with 5+ years of experience building and maintaining digital products for clients across Nigeria, the UK, Canada and the USA.</p>
 </div>
 <div class="split-photo">{image_frame(portrait,site["name"],"portrait")}</div>
 </div>
@@ -997,8 +1021,10 @@ def page_credentials():
     for org,name,url,pdf in CONFIG.get("certifications",[]):
         pdf_link=f'<a class="t-xsm link-inline" href="{esc(pdf)}" target="_blank" rel="noopener"><span data-i18n="view_pdf_btn">View PDF</span></a>' if pdf else ""
         cert_cards+=f'<div class="contact-item"><div class="row"><span class="t-lg">{esc(org)}</span><img src="/assets/theme/symbol-white.svg" alt=""></div><div class="divider"></div><a class="t-sm link-inline" href="{esc(url or "#")}" target="_blank" rel="noopener">{esc(name)}</a>{pdf_link}</div>'
-    body=f'''<section class="container container-md" data-reveal>
-<h1 class="h1 text-center" data-i18n="credentials_heading">Credentials</h1>
+    n_certs=len(CONFIG.get("certifications",[]))
+    body=f'''{tile_hero(a+certificates(),"cx_label","Proof of work",'<h1 class="wx-title wx-title-md" data-i18n="credentials_heading">Credentials</h1>',
+    f'<p class="wx-intro" data-i18n="cx_intro" data-i18n-n="{n_certs}">An award and {n_certs} certifications, from design to full-stack development.</p>',dim=True)}
+<section class="container container-md" data-reveal>
 {award_html}
 </section>
 <section class="container container-md" data-reveal>
@@ -1290,14 +1316,35 @@ def rewrite_images(mapping):
     unquote=lambda s:_unquote(unescape(s))
     q=lambda path:quote(path)
     img_re=re.compile(r"<img\b[^>]*>")
+    def tile_src(url):
+        # Hero-wall tiles render ~200px wide: serve a tiny dedicated thumbnail
+        # (cached in .optimized/tiles) instead of the 800px card image.
+        import hashlib
+        hit=mapping.get(url)
+        disk=SITE/((hit[0] if hit else url).lstrip("/"))
+        if not disk.exists():return None
+        h=hashlib.sha1(disk.read_bytes()).hexdigest()[:20]
+        cache=OPT_DIR/"tiles"/f"{h}.webp";cache.parent.mkdir(parents=True,exist_ok=True)
+        if not cache.exists():
+            from PIL import Image
+            with Image.open(disk) as im:
+                im=im.convert("RGB");w,hh=im.size;s=360/w
+                im.resize((360,max(1,round(hh*s))),Image.LANCZOS).save(cache,"WEBP",quality=58,method=6)
+        out=SITE/"assets"/"tiles"/f"{h}.webp";out.parent.mkdir(parents=True,exist_ok=True)
+        if not out.exists():shutil.copy2(cache,out)
+        return f"/assets/tiles/{h}.webp"
     def fix_img(m):
         tag=m.group(0)
         sm=re.search(r'\ssrc="([^"]+)"',tag)
         if not sm:return tag
+        if 'class="wx-img"' in tag:
+            t=tile_src(unquote(sm.group(1)))
+            if t:return tag.replace(sm.group(0),f' src="{t}"',1)
         hit=mapping.get(unquote(sm.group(1)))
         if hit:
             full,small,(fw,fh),(sw,_)=hit
-            tag=tag.replace(sm.group(0),f' src="{q(small)}" srcset="{q(small)} {sw}w, {q(full)} {fw}w" sizes="(max-width: 700px) 100vw, 700px" data-full="{q(full)}"',1)
+            szs='' if ' sizes="' in tag else ' sizes="(max-width: 700px) 100vw, 700px"'
+            tag=tag.replace(sm.group(0),f' src="{q(small)}" srcset="{q(small)} {sw}w, {q(full)} {fw}w"{szs} data-full="{q(full)}"',1)
             if " width=" not in tag:tag=tag.replace("<img",f'<img width="{fw}" height="{fh}"',1)
         if " loading=" not in tag:tag=tag.replace("<img",'<img loading="eager"' if "fetchpriority" in tag else '<img loading="lazy"',1)
         if " decoding=" not in tag:tag=tag.replace("<img",'<img decoding="async"',1)
