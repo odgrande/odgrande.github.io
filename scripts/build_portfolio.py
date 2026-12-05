@@ -698,7 +698,7 @@ def page_home(projects):
 <div class="hx-foot">
 <p class="hx-strap"><span data-i18n="hx_strap_a">Bridging design</span><br><em data-i18n="hx_strap_b">and code</em></p>
 <p class="hx-col" data-i18n="hero_tagline">Hey there! I'm a Full-Stack Web Developer &amp; Web Designer with 5+ years of experience building digital products for clients across Nigeria, the UK, Canada and the USA.</p>
-<p class="hx-col"><a class="hx-avail" href="/start/"><i class="live-dot" aria-hidden="true"></i><span data-i18n="hero_badge">Available for work</span> &#8594;</a><span class="hx-based" data-i18n="hx_based">Based in Lagos, Nigeria. Working with clients worldwide.</span></p>
+<p class="hx-col"><a class="hx-avail" href="/start/"><i class="live-dot" aria-hidden="true"></i><span data-i18n="hero_badge">Available for work</span> &#8594;</a><span class="hx-based" data-i18n="hx_based">Lagos, Nigeria</span></p>
 <span class="hx-scroll" aria-hidden="true" data-i18n="hx_scroll">Scroll</span>
 </div>
 </section>
@@ -896,6 +896,8 @@ def page_project(p,projects):
         video_html="".join(f'<div class="project-video"><video controls preload="metadata" playsinline poster="/assets/theme/video-poster.svg"><source src="{esc(v)}"></video></div>' for v in p["videos"])
     # Screens already shown in the case study aren't repeated in the gallery.
     used={project_image(p,n) for n,_ in p.get("caseStudy",{}).get("screens",[])}|{project_image(p,n) for n in p.get("caseStudy",{}).get("mobile",[])}
+    # a case study's square card thumbnail is a crop of its hero: don't repeat it
+    if p.get("caseStudy") and p.get("featuredHomeImage"):used.add(p["featuredHomeImage"])
     gallery=masonry_gallery([x for x in rest if x not in used],p["title"],shots=True)
     body=f'''<section class="container container-xl" style="align-items:center" data-reveal>
 <h1 class="h1 text-center">{esc(p["title"])}</h1>
