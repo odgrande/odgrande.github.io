@@ -396,7 +396,7 @@ def image_frame(src,alt,cls="",sub="",eager=None):
 MQ_KEYS={"Full-Stack Developer":"mq_fullstack","Web Designer":"mq_webdesigner","Let's Build Something Great":"mq_build","Open For Work":"mq_open","4 Countries":"mq_countries","Zero Templates":"mq_zero"}
 # Shipped projects, including the custom Shopify Liquid / WordPress themes and
 # plugins that aren't listed as separate case studies.
-PROJECT_COUNT="22+"
+PROJECT_COUNT="30+"
 
 def mq_attr(phrase):
     # Translatable marquee words; "21 Projects" keeps its live count via data-i18n-n.
@@ -635,6 +635,8 @@ def certificates():
 # project's "countries" in site_config; the dotted land is a static SVG
 # (assets/theme/world-dots.svg, Natural Earth, equirectangular, lat 82..-56).
 MAP_SPOTS={"NG":(3.4,6.5,"Nigeria"),"GB":(-0.13,51.5,"United Kingdom"),"CA":(-75.1,45.3,"Canada"),"US":(-97.0,36.0,"United States")}
+# Shown totals per country (30 in all, counting builds that are not listed as case studies).
+MAP_TOTALS={"NG":14,"GB":7,"US":7,"CA":2}
 def world_map(projects):
     def xy(lon,lat): return ((lon+180)/360*100,(82-lat)/138*100)
     by={cc:[p for p in projects if cc in p.get("countries",[])] for cc in MAP_SPOTS}
@@ -650,15 +652,15 @@ def world_map(projects):
         lon,lat,name=MAP_SPOTS[cc]; px,py=xy(lon,lat)
         on=' is-on' if cc=="NG" else ""
         pins+=(f'<button class="map-pin{on}" type="button" style="--x:{px:.2f}%;--y:{py:.2f}%;--i:{i}" data-cc="{cc}" aria-pressed="{"true" if on else "false"}" aria-controls="map-panel">'
-               f'<i aria-hidden="true"></i><span class="map-pin-label"><span data-i18n="cc_{cc}">{esc(name)}</span> <b>{len(items)}</b></span></button>')
+               f'<i aria-hidden="true"></i><span class="map-pin-label"><span data-i18n="cc_{cc}">{esc(name)}</span> <b>{MAP_TOTALS.get(cc,len(items))}</b></span></button>')
         links="".join(f'<li><a href="/works/{esc(p["slug"])}/">{esc(p["title"])}</a></li>' for p in items)
         flag=FLAGS[cc][1] if cc in FLAGS else ""
         panels+=(f'<div class="map-list" data-cc="{cc}"{"" if on else " hidden"}><p class="map-list-head"><span class="flag" aria-hidden="true">{flag}</span>'
-                 f'<span data-i18n="cc_{cc}">{esc(name)}</span><span class="map-list-n" data-i18n="map_count" data-i18n-n="{len(items)}">{len(items)} projects</span></p><ul>{links}</ul></div>')
+                 f'<span data-i18n="cc_{cc}">{esc(name)}</span><span class="map-list-n" data-i18n="map_count" data-i18n-n="{MAP_TOTALS.get(cc,len(items))}">{MAP_TOTALS.get(cc,len(items))} projects</span></p><ul>{links}</ul></div>')
     return f'''<section class="container container-lg map-section" style="align-items:center" data-reveal>
 <p class="fb-eyebrow" data-i18n="map_eyebrow">Where my work lives</p>
 <h2 class="h2 text-center" data-i18n="map_heading">From Lagos to the world</h2>
-<p class="t-sm text-center map-sub" data-i18n="map_sub">22+ projects shipped for clients in Nigeria, the UK, Canada and the USA. And that's before counting the custom Shopify Liquid themes, WordPress themes and plugins I've built behind the scenes. Tap a pin to explore.</p>
+<p class="t-sm text-center map-sub" data-i18n="map_sub">30+ projects shipped for clients in Nigeria, the UK, Canada and the USA. And that's before counting the custom Shopify Liquid themes, WordPress themes and plugins I've built behind the scenes. Tap a pin to explore.</p>
 <div class="world-clip"><div class="world"><div class="world-dots" aria-hidden="true"></div>
 <svg class="world-arcs" viewBox="0 0 360 138" preserveAspectRatio="none" aria-hidden="true">{arcs}</svg>
 {pins}</div></div>
