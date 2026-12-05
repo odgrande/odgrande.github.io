@@ -270,7 +270,7 @@ def gate():
 </div>
 <div class="gate-question" id="gatePersuade">
 <p class="t-md" data-i18n="g_p_eyebrow">Wait, really?</p>
-<h2 class="t-lg" data-i18n="g_p_head">15+ live products across Nigeria, the UK, Canada and the USA — and not one of them has caught fire. Give me 10 seconds of scrolling, I promise it's worth it.</h2>
+<h2 class="t-lg" data-i18n="g_p_head">30+ live projects across Nigeria, the UK, Canada and the USA — and not one of them has caught fire. Give me 10 seconds of scrolling, I promise it's worth it.</h2>
 <div class="gate-actions">
 <button class="btn" id="gatePersuadeYes" type="button" data-i18n="g_p_yes">Okay, you've convinced me</button>
 <button class="btn" id="gateStillLeaving" type="button" data-i18n="g_p_leave">I'm still leaving</button>
@@ -458,7 +458,7 @@ CHEVRON='<svg class="chevron" xmlns="http://www.w3.org/2000/svg" width="20" heig
 JOURNEY_STEPS=[
     ("First","Website Design.","GenM apprenticeship, 2018 — my start in web."),
     ("Then","Freelance Development.","Shipping for international clients on Upwork since 2021."),
-    ("Today","I bridge design and code.","Founder, Odgrande Digital — 15+ live products across Nigeria, the UK, Canada and the USA."),
+    ("Today","I bridge design and code.","Founder, Odgrande Digital — 30+ projects and counting, across Nigeria, the UK, Canada and the USA."),
 ]
 
 def journey_stepper():
