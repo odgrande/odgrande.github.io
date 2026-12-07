@@ -231,7 +231,7 @@ def nav(current="/"):
     menu_icon='<svg viewBox="0 0 16 16" class="hamburger-icon" aria-hidden="true"><rect class="menu-bar menu-bar-1" x="1" y="4" width="14" height="2" rx="1"/><rect class="menu-bar menu-bar-2" x="1" y="10" width="9" height="2" rx="1"/></svg>'
     shutters="".join(f'<i style="--i:{i}"></i>' for i in range(5))
     items="".join(f'''<li style="--i:{i}"><a href="{u}"{cur(u)}><span class="mx-n">0{i+1}</span><span class="mx-word" data-i18n="nav_{k}">{t.title()}</span><span class="mx-desc" data-i18n="menu_d_{k}">{esc(MENU_DESC[k])}</span></a></li>''' for i,((t,u),k) in enumerate(zip(NAV_LINKS,NAV_KEYS)))
-    socials="".join(f'<a href="{esc(s[k])}" target="_blank" rel="noopener">{lbl} <span aria-hidden="true">&#8599;</span></a>' for k,lbl in (("linkedin","LinkedIn"),("github","GitHub"),("instagram","Instagram"),("twitter","X")) if s.get(k))
+    socials="".join(f'<a href="{esc(s[k])}" target="_blank" rel="noopener">{lbl} <span aria-hidden="true">&#8599;</span></a>' for k,lbl in (("linkedin","LinkedIn"),("behance","Behance"),("github","GitHub"),("instagram","Instagram"),("twitter","X")) if s.get(k))
     brand=f'<a href="/" class="brand" aria-label="{name} — home"><img src="/assets/theme/logo-mark.svg" alt="" width="112" height="123"></a>'
     lp=LATEST
     latest=(f'<a class="mx-latest" href="/works/{esc(lp["slug"])}/"><span class="mx-kicker"><i class="sq" aria-hidden="true"></i><span data-i18n="menu_latest">Latest work</span></span><span class="mx-latest-img"><img src="{esc(lp["images"][0])}" alt="" loading="lazy"></span>'
@@ -336,6 +336,7 @@ def socials_list():
     site=CONFIG["site"]
     socials=[]
     if site.get("linkedin"):socials.append(("LINKEDIN",site["linkedin"]))
+    if site.get("behance"):socials.append(("BEHANCE",site["behance"]))
     if site.get("instagram"):socials.append(("INSTAGRAM",site["instagram"]))
     if site.get("twitter"):socials.append(("X (TWITTER)",site["twitter"]))
     if site.get("facebook"):socials.append(("FACEBOOK",site["facebook"]))
