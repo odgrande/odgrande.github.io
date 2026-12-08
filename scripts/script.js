@@ -249,7 +249,8 @@
         sitemap_main_pages: "Main Pages", sitemap_legal: "Legal",
         privacy_heading: "Privacy Policy", cookies_heading: "Cookie Policy",
         fact_client: "Client", fact_category: "Category", fact_services: "Services", fact_year: "Year",
-        live_site_btn: "Live Site"
+        live_site_btn: "Live Site",
+        behance_btn: "View on Behance"
       },
       yo: {
         cur_view: "Wò ó", cur_play: "Ṣe é", cur_drag: "Fà á", cur_open: "Ṣí i", cp_hint: "Gbé àsín sórí rẹ̀ láti ṣí i",
@@ -314,7 +315,8 @@
         sitemap_main_pages: "Àwọn Ojú-Ewé Pàtàkì", sitemap_legal: "Òfin",
         privacy_heading: "Ìlànà Àṣírí", cookies_heading: "Ìlànà Kúkì",
         fact_client: "Oníbàárà", fact_category: "Ẹ̀ka", fact_services: "Iṣẹ́", fact_year: "Ọdún",
-        live_site_btn: "Ojúlé Tó Ń Ṣiṣẹ́"
+        live_site_btn: "Ojúlé Tó Ń Ṣiṣẹ́",
+        behance_btn: "Wò ó lórí Behance"
       },
       ha: {
         cur_view: "Duba", cur_play: "Kunna", cur_drag: "Ja", cur_open: "Buɗe", cp_hint: "Sanya linzami don warwarewa",
@@ -379,7 +381,8 @@
         sitemap_main_pages: "Manyan Shafuka", sitemap_legal: "Shari'a",
         privacy_heading: "Manufar Sirri", cookies_heading: "Manufar Cookies",
         fact_client: "Abokin Ciniki", fact_category: "Rukuni", fact_services: "Ayyuka", fact_year: "Shekara",
-        live_site_btn: "Shafin Yanar Gizo"
+        live_site_btn: "Shafin Yanar Gizo",
+        behance_btn: "Duba a Behance"
       },
       fr: {
         cur_view: "Voir", cur_play: "Lire", cur_drag: "Glisser", cur_open: "Ouvrir", cp_hint: "Survolez pour décoder",
@@ -444,7 +447,8 @@
         sitemap_main_pages: "Pages Principales", sitemap_legal: "Mentions Légales",
         privacy_heading: "Politique de Confidentialité", cookies_heading: "Politique de Cookies",
         fact_client: "Client", fact_category: "Catégorie", fact_services: "Services", fact_year: "Année",
-        live_site_btn: "Site en ligne"
+        live_site_btn: "Site en ligne",
+        behance_btn: "Voir sur Behance"
       }
     };
     // Project names, client names, categories, service/tech tags (WordPress,

@@ -892,6 +892,8 @@ def page_project(p,projects):
     facts=[("Client","fact_client",project_flags(p)+esc(p["client"])),("Year","fact_year",esc(p.get("year",""))),("Category","fact_category",esc(p["category"])),("Services","fact_services",f'<span class="spec-tags">{services}</span>')]
     facts_html="".join(f'<div class="spec-item spec-{k_i18n[5:]}"><dt><span class="spec-n">{n:02d}</span><span data-i18n="{k_i18n}">{k}</span></dt><dd>{v}</dd></div>' for n,(k,k_i18n,v) in enumerate(facts,1))
     live_btn=f'<a class="btn" href="{esc(p["liveSite"])}" target="_blank" rel="noopener"><span data-i18n="live_site_btn">Live Site</span></a>' if p.get("liveSite") else ""
+    if p.get("behance"):live_btn+=f'<a class="btn" href="{esc(p["behance"])}" target="_blank" rel="noopener"><span data-i18n="behance_btn">View on Behance</span></a>'
+    if live_btn:live_btn=f'<div class="btn-row" style="display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center">{live_btn}</div>'
     video_html=""
     if p.get("videos"):
         video_html="".join(f'<div class="project-video"><video controls preload="metadata" playsinline poster="/assets/theme/video-poster.svg"><source src="{esc(v)}"></video></div>' for v in p["videos"])
