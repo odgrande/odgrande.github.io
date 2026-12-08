@@ -101,6 +101,13 @@ def scan_projects():
             featured_name=m.get("featuredImage")
             if featured_name:
                 m["featuredHomeImage"]=next((im for im in m["images"] if im.rsplit("/",1)[-1]==quote(featured_name)),"")
+            # cover (site_config): the square Behance cover in the project folder. It is the
+            # project's card image everywhere, and never shows in the page's own gallery.
+            if m.get("cover"):
+                cov=next((im for im in m["images"] if im.rsplit("/",1)[-1]==quote(m["cover"])),None)
+                if cov:
+                    m["images"]=[im for im in m["images"] if im!=cov]+[cov]
+                    m["featuredHomeImage"]=cov;m["cardImageEverywhere"]=True;m["coverImage"]=cov
         projects.append(m)
     known=set(CONFIG["projects"])
     for slug,d in found.items():
@@ -482,7 +489,7 @@ def work_card(p,home=False):
     # (Works page, "More Work"), not only on the home page.
     img=(p.get("featuredHomeImage") if home or p.get("cardImageEverywhere") else "") or (p["images"][0] if p.get("images") else "")
     # thumbPosition (site_config) picks which part of a wide image the square card shows.
-    pos=f' style="object-position:{esc(p["thumbPosition"])}"' if p.get("thumbPosition") else ""
+    pos=f' style="object-position:{esc(p["thumbPosition"])}"' if p.get("thumbPosition") and not p.get("coverImage") else ""
     thumb=f'<img class="thumb" src="{esc(img)}" alt="{esc(p["title"])}" loading="lazy"{pos}>' if img else placeholder(p["title"],p["category"])
     return f'''<a class="work-card" href="/works/{esc(p["slug"])}/" data-cat="{esc(p["category"])}"><div class="frame"><div class="label"><span>{esc(p["category"])}</span><img src="/assets/theme/symbol.svg" alt=""></div><div class="texture"></div>{thumb}<div class="disk"></div></div><div class="meta"><h3 class="h4">{esc(p["title"])}</h3><p class="t-md">{esc(p["client"])}</p></div></a>'''
 
@@ -902,6 +909,7 @@ def page_project(p,projects):
     used={project_image(p,n) for n,_ in p.get("caseStudy",{}).get("screens",[])}|{project_image(p,n) for n in p.get("caseStudy",{}).get("mobile",[])}
     # a case study's square card thumbnail is a crop of its hero: don't repeat it
     if p.get("caseStudy") and p.get("featuredHomeImage"):used.add(p["featuredHomeImage"])
+    if p.get("coverImage"):used.add(p["coverImage"])
     gallery=masonry_gallery([x for x in rest if x not in used],p["title"],shots=True)
     body=f'''<section class="container container-xl" style="align-items:center" data-reveal>
 <h1 class="h1 text-center">{esc(p["title"])}</h1>
