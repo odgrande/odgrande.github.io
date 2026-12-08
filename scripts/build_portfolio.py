@@ -110,7 +110,8 @@ def scan_projects():
             m["videos"]=[path_url("assets","projects",slug,*p.relative_to(d).parts) for p in files if p.suffix.lower() in VID_EXT]
             projects.append(m)
     order={s:i for i,s in enumerate(CONFIG["featuredOrder"])}
-    projects.sort(key=lambda p:(0 if p.get("featured") else 1,order.get(p["slug"],999),p["title"].lower()))
+    # worksPosition (optional, non-featured only): lift a project into the middle of /works/ without featuring it.
+    projects.sort(key=lambda p:(0 if p.get("featured") else 1,order.get(p["slug"],p.get("worksPosition",999)),p["title"].lower()))
     return projects
 
 def copy_assets():
