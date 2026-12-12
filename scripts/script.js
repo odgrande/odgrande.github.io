@@ -2342,8 +2342,7 @@
   }, { threshold: 0.35 }).observe(v);
 })();
 
-// ---------- cursor talk: a few words ride exactly on the mouse (no box) and leave a soft
-// smoke trail that fades away. The emoji is big and acts out its mood: a smile grows
+// ---------- cursor talk: a few words ride exactly on the mouse (no box). The emoji is big and acts out its mood: a smile grows
 // into a grin, angry turns red and shakes, dizzy spins. Desktop mouse only, English only,
 // never with reduced motion or while typing. Kept calm on purpose: each section speaks
 // once, there is a pause between lines, and it stops after a handful per page. ----------
@@ -2353,9 +2352,7 @@
   const el = document.createElement('div');
   el.className = 'ctalk'; el.setAttribute('aria-hidden', 'true');
   el.innerHTML = '<div class="ctalk-in"><span class="ctalk-t"></span><span class="ctalk-e"></span></div>';
-  const cv = document.createElement('canvas');
-  cv.className = 'ctalk-smoke'; cv.setAttribute('aria-hidden', 'true');
-  document.body.append(cv, el);
+  document.body.append(el);
   const tEl = el.querySelector('.ctalk-t'), eEl = el.querySelector('.ctalk-e');
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
@@ -2424,37 +2421,14 @@
     el.classList.remove('is-off', 'is-on'); void el.offsetWidth; el.classList.add('is-on');
     tw = el.offsetWidth; th = el.offsetHeight; place();
     showing = true;
-    frames.slice(1).forEach((f, i) => frameTs.push(setTimeout(() => { eEl.textContent = f; eEl.className = 'ctalk-e m-bump'; }, 380 * (i + 1))));
-    frameTs.push(setTimeout(() => { void eEl.offsetWidth; eEl.className = 'ctalk-e m-' + anim; }, 380 * frames.length));
+    // faces cross-fade into each other (fade out, swap, fade back in), then act out the mood
+    frames.slice(1).forEach((f, i) => {
+      frameTs.push(setTimeout(() => { eEl.className = 'ctalk-e is-swap'; }, 520 * (i + 1) - 180));
+      frameTs.push(setTimeout(() => { eEl.textContent = f; eEl.className = 'ctalk-e m-bump'; }, 520 * (i + 1)));
+    });
+    frameTs.push(setTimeout(() => { eEl.className = 'ctalk-e'; void eEl.offsetWidth; eEl.className = 'ctalk-e m-' + anim; }, 520 * frames.length + (frames.length > 1 ? 120 : 200)));
     said.add(key); lastShown = now; count++;
     clearTimeout(hideT); hideT = setTimeout(hush, o.ms || 3400);
-  };
-
-  // smoke: soft puffs that spill from the words while the mouse moves, then fade
-  const ctx = cv.getContext('2d');
-  let dpr = 1, parts = [], sraf = 0, puffT = 0, smokeRGB = '255,255,255', smokeA = 0.2;
-  const size = () => { dpr = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; };
-  size(); addEventListener('resize', size);
-  const tint = () => { const m = getComputedStyle(el).color.match(/[\d.]+/g); if (m && !/oklch/.test(getComputedStyle(el).color)) smokeRGB = m.slice(0, 3).join(','); else { const t = document.documentElement.dataset.theme === 'light'; smokeRGB = t ? '40,40,40' : '245,245,245'; } smokeA = document.documentElement.dataset.theme === 'light' ? 0.12 : 0.3; };
-  const draw = (t) => {
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, innerWidth, innerHeight);
-    parts = parts.filter((p) => t - p.b < p.l);
-    for (const p of parts) {
-      const k = (t - p.b) / p.l, r = p.r0 + 34 * k, a = smokeA * (1 - k) * (1 - k);
-      const px = p.x + p.vx * (t - p.b), py = p.y + p.vy * (t - p.b);
-      const g = ctx.createRadialGradient(px, py, 0, px, py, r);
-      g.addColorStop(0, `rgba(${smokeRGB},${a})`); g.addColorStop(1, `rgba(${smokeRGB},0)`);
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, r, 0, 6.283); ctx.fill();
-    }
-    sraf = parts.length ? requestAnimationFrame(draw) : 0;
-  };
-  const puff = (dx, dy) => {
-    const t = performance.now();
-    if (t - puffT < 45 || parts.length > 36) return;
-    puffT = t;
-    const r = el.getBoundingClientRect();
-    for (let i = 0; i < 1; i++) parts.push({ x: r.left + Math.random() * r.width * 0.8, y: r.top + r.height / 2 + (Math.random() - 0.5) * 10, vx: -dx * 0.004 + (Math.random() - 0.5) * 0.02, vy: -0.02 - Math.random() * 0.02, r0: 9 + Math.random() * 7, b: t, l: 700 + Math.random() * 400 });
-    if (!sraf) sraf = requestAnimationFrame(draw);
   };
 
   // movement: glide (steady and smooth) and shake (fast back-and-forth)
@@ -2470,10 +2444,9 @@
     if (e.pointerType !== 'mouse') return;
     x = e.clientX; y = e.clientY;
     if (!raf) raf = requestAnimationFrame(() => { raf = 0; place(); });
-    if (!active) { active = true; tint(); setTimeout(() => say('hello', { force: true }), 900); }
+    if (!active) { active = true; setTimeout(() => say('hello', { force: true }), 900); }
     const t = performance.now(), dt = t - lastT || 16, dx = x - lastX, dy = y - lastY;
     const speed = Math.hypot(dx, dy) / dt;
-    if (showing && speed > 0.05) puff(dx, dy);
     if (speed > 0.08 && speed < 1.6) { glideMs += Math.min(dt, 60); if (glideMs > 900) say('glide'); } else glideMs = 0;
     const dir = Math.sign(dx);
     if (dir && lastDir && dir !== lastDir && Math.abs(dx) > 18) { flips = t - flipT < 260 ? flips + 1 : 1; flipT = t; if (flips >= 6) { say('shake', { force: true }); flips = 0; } }
@@ -2483,7 +2456,6 @@
   }, { passive: true });
   document.addEventListener('mouseleave', () => hush());
   document.addEventListener('focusin', (e) => { if (e.target.matches('input, textarea, select')) hush(); });
-  new MutationObserver(tint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'lang'] });
 
   let lastSY = scrollY, lastST = performance.now();
   addEventListener('scroll', () => {
