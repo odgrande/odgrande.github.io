@@ -1187,8 +1187,8 @@ def svc_faq(items):
     rows="".join(f'<div class="accordion-item"><button class="accordion-trigger" type="button"><span class="t-xl"><span class="num">{n}.</span> {esc(q)}</span>{CHEVRON}</button><div class="accordion-content"><p class="t-sm">{esc(a)}</p></div></div>' for n,(q,a) in enumerate(items,1))
     return f'<div class="accordion-box">{rows}</div>'
 
-def svc_cta():
-    return '<div class="gate-actions svc-cta"><a class="btn" href="/start/"><span data-i18n="start_project_btn">Start a project</span></a><a class="btn" href="/works/"><span data-i18n="all_works_btn">All Works</span></a></div>'
+def svc_cta(rates=True):
+    return '<div class="gate-actions svc-cta"><a class="btn" href="/start/"><span data-i18n="start_project_btn">Start a project</span></a>'+('<a class="btn" href="/services/rates/"><span>Rates &amp; terms</span></a>' if rates else '')+'<a class="btn" href="/works/"><span data-i18n="all_works_btn">All Works</span></a></div>'
 
 def page_service(svc,projects):
     by={p["slug"]:p for p in projects}
@@ -1240,6 +1240,54 @@ def page_services(projects):
 </section>'''
     ld=[{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":n,"url":f'{BASE}/services/{x["slug"]}/',"name":x["name"]} for n,x in enumerate(SERVICE_PAGES,1)]}]
     return shell("Services","Freelance SaaS developer, custom web application developer, WordPress, Shopify and e-commerce developer. Designed and built by Odunayo Bolarinwa for clients in the UK, USA, Canada and Nigeria.",body,"/services/",ld=ld)
+
+# ---------- rates & terms (/services/rates/) ----------
+RATES=json.loads((ROOT/"scripts"/"rates.json").read_text(encoding="utf-8"))
+
+def money(ngn,usd,suffix=""):
+    # Both prices are in the page; the currency switch shows one (.rc[data-cur]).
+    return f'<span class="c-ngn">₦{ngn:,}{suffix}</span><span class="c-usd">${usd:,}{suffix}</span>'
+
+def page_rates(projects):
+    def card(row,n,suffix="",lead="from "):
+        t,d,ngn,usd=row
+        return f'<li class="svc-item"><span class="svc-n">{n:02d}</span><h3 class="svc-h">{esc(t)}</h3><p class="t-sm">{esc(d)}</p><p class="rc-price"><small>{lead}</small>{money(ngn,usd,suffix)}</p></li>'
+    builds="".join(card(r,n) for n,r in enumerate(RATES["builds"],1))
+    k=len(RATES["builds"])
+    ongoing=card(RATES["care"],k+1," / month")+card(RATES["hourly"],k+2," / hour","")
+    incl="".join(f"<li>{esc(x)}</li>" for x in RATES["careIncludes"])
+    terms="".join(f'<li><h3 class="svc-h rc-term-h">{esc(t)}</h3><p class="t-sm">{esc(d)}</p></li>' for t,d in RATES["terms"])
+    body=f'''<section class="container container-lg svc-wrap rc" data-cur="usd" data-reveal>
+<p class="sx-label"><i class="sq" aria-hidden="true"></i><span>Services</span></p>
+<h1 class="h1 text-center">Rates &amp; terms</h1>
+<p class="t-sm text-center rc-lead">Clear starting prices. Every project gets a fixed quote after your brief.</p>
+<div class="rc-switch" role="group" aria-label="Currency"><button type="button" data-cur-btn="ngn" aria-pressed="false">₦ Naira</button><button type="button" data-cur-btn="usd" aria-pressed="true">$ USD</button></div>
+<p class="sx-label"><i class="sq" aria-hidden="true"></i><span>New builds</span></p>
+<ul class="svc-grid rc-grid">{builds}</ul>
+<p class="sx-label"><i class="sq" aria-hidden="true"></i><span>After launch</span></p>
+<ul class="svc-grid rc-grid">{ongoing}</ul>
+<div class="rc-incl"><h2 class="svc-h">Every care plan includes</h2><ul>{incl}</ul></div>
+{svc_cta(False)}
+</section>
+<section class="container container-md" data-reveal>
+<p class="sx-label"><i class="sq" aria-hidden="true"></i><span>Terms, in short</span></p>
+<ol class="rc-terms">{terms}</ol>
+<p class="sx-label svc-more-label"><i class="sq" aria-hidden="true"></i><span>Questions</span></p>
+{svc_faq(RATES["faq"])}
+{svc_cta(False)}
+<p class="sx-label svc-more-label"><i class="sq" aria-hidden="true"></i><span>Services</span></p>
+<div class="svc-chips">{"".join(f'<a class="svc-chip" href="/services/{x["slug"]}/">{esc(x["name"])}</a>' for x in SERVICE_PAGES)}</div>
+</section>'''
+    url=BASE+"/services/rates/"
+    def offer(t,ngn,usd,unit=None):
+        o=[{"@type":"Offer","name":t,"priceSpecification":{"@type":"PriceSpecification","minPrice":v,"priceCurrency":c,**({"unitText":unit} if unit else {})},"seller":{"@id":BASE+"/#person"}} for v,c in ((usd,"USD"),(ngn,"NGN"))]
+        return o
+    offers=[x for t,_,n,u in RATES["builds"] for x in offer(t,n,u)]+offer(RATES["care"][0],RATES["care"][2],RATES["care"][3],"MONTH")+offer(RATES["hourly"][0],RATES["hourly"][2],RATES["hourly"][3],"HOUR")
+    ld=[{"@type":"OfferCatalog","@id":url+"#rates","name":"Rates","url":url,"itemListElement":offers},
+        {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in RATES["faq"]]},
+        {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":BASE+"/"},{"@type":"ListItem","position":2,"name":"Services","item":BASE+"/services/"},{"@type":"ListItem","position":3,"name":"Rates & terms","item":url}]}]
+    b=RATES["builds"][0]
+    return shell("Rates & terms",f"Starting prices in Naira and US dollars: websites from ₦{b[2]:,} / ${b[3]:,}, online stores, web apps, SaaS and monthly care plans. Fixed quote after your brief.",body,"/services/rates/",ld=ld)
 
 def faq_box(order):
     # Renders FAQ items in a chosen order while keeping each item's i18n keys
@@ -1373,7 +1421,7 @@ def page_sitemap(projects):
 <p class="t-sm text-center" style="color:var(--muted)" data-i18n="sitemap_sub">Every page on this site, in one place.</p>
 <div style="display:flex;flex-direction:column;gap:2.5rem;margin-top:1rem">
 {col("Main Pages","sitemap_main_pages",main_pages)}
-{col("Services","sitemap_services",[(x["name"],f'/services/{x["slug"]}/') for x in SERVICE_PAGES])}
+{col("Services","sitemap_services",[(x["name"],f'/services/{x["slug"]}/') for x in SERVICE_PAGES]+[("Rates & terms","/services/rates/")])}
 {col("Works","works_heading",project_links)}
 {col("Legal","sitemap_legal",legal_pages)}
 </div>
@@ -1515,10 +1563,10 @@ def write_og_images(projects,mapping):
 def write_seo_files(projects):
     # robots.txt + sitemap.xml so search engines find every page.
     base="https://odunayobolarinwa.com"
-    paths=["/","/works/","/services/"]+[f"/services/{x['slug']}/" for x in SERVICE_PAGES]+["/about/","/credentials/","/contact/","/start/","/faq/","/privacy/","/cookies/","/sitemap/"]+[f"/works/{p['slug']}/" for p in projects]
+    paths=["/","/works/","/services/","/services/rates/"]+[f"/services/{x['slug']}/" for x in SERVICE_PAGES]+["/about/","/credentials/","/contact/","/start/","/faq/","/privacy/","/cookies/","/sitemap/"]+[f"/works/{p['slug']}/" for p in projects]
     # lastmod = the date of the newest changelog entry, so crawlers know to revisit.
     lastmod=CONFIG["changelog"][0][1]
-    prio={"/":"1.0","/works/":"0.9","/start/":"0.9","/services/":"0.9",**{f"/services/{x['slug']}/":"0.9" for x in SERVICE_PAGES},"/about/":"0.8","/contact/":"0.8","/credentials/":"0.6","/faq/":"0.6"}
+    prio={"/":"1.0","/works/":"0.9","/start/":"0.9","/services/":"0.9","/services/rates/":"0.8",**{f"/services/{x['slug']}/":"0.9" for x in SERVICE_PAGES},"/about/":"0.8","/contact/":"0.8","/credentials/":"0.6","/faq/":"0.6"}
     imgs={f"/works/{p['slug']}/":p for p in projects}
     def entry(u):
         x=f"<url><loc>{base}{u}</loc><lastmod>{lastmod}</lastmod><priority>{prio.get(u,'0.7' if u in imgs else '0.3')}</priority>"
@@ -1555,6 +1603,7 @@ def main():
     (SITE/"contact").mkdir();(SITE/"contact"/"index.html").write_text(page_contact(),encoding="utf-8")
     (SITE/"start").mkdir();(SITE/"start"/"index.html").write_text(page_start(),encoding="utf-8")
     (SITE/"services").mkdir();(SITE/"services"/"index.html").write_text(page_services(projects),encoding="utf-8")
+    (SITE/"services"/"rates").mkdir();(SITE/"services"/"rates"/"index.html").write_text(page_rates(projects),encoding="utf-8")
     for svc in SERVICE_PAGES:
         d=SITE/"services"/svc["slug"];d.mkdir()
         (d/"index.html").write_text(page_service(svc,projects),encoding="utf-8")

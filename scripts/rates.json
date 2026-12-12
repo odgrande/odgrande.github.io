@@ -1,0 +1,37 @@
+{
+  "builds": [
+    ["Landing page", "One page that explains your offer and gets enquiries.", 350000, 500],
+    ["Business website", "A multi-page site that builds trust and brings in leads.", 800000, 1500],
+    ["Online store", "WooCommerce or Shopify, with checkout and payments.", 1200000, 2500],
+    ["Web app or SaaS (first version)", "Sign-up, dashboards and the core features to launch.", 3000000, 5000]
+  ],
+  "care": ["Care plan", "Monthly upkeep after launch.", 150000, 150],
+  "hourly": ["Extra work", "Changes and new requests outside a quote or plan.", 30000, 40],
+  "careIncludes": [
+    "Uptime monitoring with alerts",
+    "Updates and security checks",
+    "A restore point before every change",
+    "Forms, checkout and links tested",
+    "Free fixes for defects in my original build",
+    "Content updates within your monthly hours",
+    "Search Console and analytics checks",
+    "Email support"
+  ],
+  "terms": [
+    ["Quote and scope", "Every project is quoted after your brief. Scope is agreed in writing before work starts, and anything extra is quoted and approved first."],
+    ["Payment", "50% deposit to start and 50% at launch. Large builds can be split into milestones."],
+    ["Revisions", "Two rounds of revisions are included. Extra rounds are billed at the hourly rate."],
+    ["Timeline", "The timeline moves if content or feedback arrives late."],
+    ["Ownership and handover", "You own the website, content and accounts. Full handover of files and logins after the final payment."],
+    ["Third parties", "Hosting, domains, platforms and payment providers are paid by you directly. I am not liable for their outages, faults or price changes."],
+    ["Liability", "My total liability is limited to the fees paid for the work."],
+    ["Confidentiality", "Your information, logins and data stay private and are never shared."],
+    ["Portfolio", "I may show the finished work in my portfolio unless you ask me not to."]
+  ],
+  "faq": [
+    ["Who does the work?", "I do, personally. You won't be passed to a junior or an outsourced team."],
+    ["Why are prices shown as 'from'?", "They are the starting point for a simple version. Your exact price depends on pages, features and content, and you get a fixed quote after the brief."],
+    ["Do you charge in Naira or dollars?", "Naira for clients in Nigeria, US dollars for clients abroad."],
+    ["What is not included?", "Hosting, domains, paid plugins or apps, and other third-party fees. Copywriting and photography are quoted separately if you need them."]
+  ]
+}

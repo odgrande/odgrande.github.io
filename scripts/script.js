@@ -2312,3 +2312,18 @@
     });
   })();
 })();
+
+// ---------- rates page: ₦ / $ switch (Lagos time zone sees Naira first) ----------
+(() => {
+  const rc = document.querySelector('.rc[data-cur]');
+  if (!rc) return;
+  let cur = 'usd';
+  try { cur = sessionStorage.getItem('odCur') || (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Africa/Lagos' ? 'ngn' : 'usd'); } catch (e) {}
+  const set = (c) => {
+    rc.dataset.cur = c;
+    rc.querySelectorAll('[data-cur-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.curBtn === c)));
+    try { sessionStorage.setItem('odCur', c); } catch (e) {}
+  };
+  rc.querySelectorAll('[data-cur-btn]').forEach((b) => b.addEventListener('click', () => set(b.dataset.curBtn)));
+  set(cur);
+})();
