@@ -2313,12 +2313,13 @@
   })();
 })();
 
-// ---------- rates page: ₦ / $ switch (Lagos time zone sees Naira first) ----------
+// ---------- rates page: ₦ / £ / $ switch (Lagos time zone → Naira, UK → pounds, else dollars) ----------
 (() => {
   const rc = document.querySelector('.rc[data-cur]');
   if (!rc) return;
   let cur = 'usd';
-  try { cur = sessionStorage.getItem('odCur') || (Intl.DateTimeFormat().resolvedOptions().timeZone === 'Africa/Lagos' ? 'ngn' : 'usd'); } catch (e) {}
+  try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    cur = sessionStorage.getItem('odCur') || (tz === 'Africa/Lagos' ? 'ngn' : /^Europe\/(London|Belfast)$/.test(tz) ? 'gbp' : 'usd'); } catch (e) {}
   const set = (c) => {
     rc.dataset.cur = c;
     rc.querySelectorAll('[data-cur-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.curBtn === c)));

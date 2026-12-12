@@ -1312,9 +1312,10 @@ html,body{max-width:100%;overflow-x:clip}
 
 /* ---------- rates & terms (/services/rates/) ---------- */
 .rc-lead{max-width:34rem;margin:0 auto;color:var(--muted)}
-.rc[data-cur="usd"] .c-ngn,.rc[data-cur="ngn"] .c-usd{display:none}
+.rc .c-ngn,.rc .c-gbp,.rc .c-usd{display:none}
+.rc[data-cur="ngn"] .c-ngn,.rc[data-cur="gbp"] .c-gbp,.rc[data-cur="usd"] .c-usd{display:inline}
 .rc-switch{display:inline-flex;border:2px solid var(--paper);border-radius:999px;padding:3px;align-self:center}
-.rc-switch button{font-family:var(--mono);font-size:.9rem;padding:.5rem 1.1rem;border:0;border-radius:999px;background:transparent;color:var(--paper);cursor:pointer}
+.rc-switch button{font-family:var(--mono);font-size:.9rem;padding:.5rem .95rem;border:0;border-radius:999px;background:transparent;color:var(--paper);cursor:pointer}
 .rc-switch button[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
 .rc-grid{grid-template-columns:1fr}
 @media(min-width:700px){.rc-grid{grid-template-columns:repeat(2,1fr)}}

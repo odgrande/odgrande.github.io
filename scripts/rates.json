@@ -1,12 +1,12 @@
 {
   "builds": [
-    ["Landing page", "One page that explains your offer and gets enquiries.", 350000, 500],
-    ["Business website", "A multi-page site that builds trust and brings in leads.", 800000, 1500],
-    ["Online store", "WooCommerce or Shopify, with checkout and payments.", 1200000, 2500],
-    ["Web app or SaaS (first version)", "Sign-up, dashboards and the core features to launch.", 3000000, 5000]
+    ["Landing page", "One page that explains your offer and gets enquiries.", 350000, 500, 400],
+    ["Business website", "A multi-page site that builds trust and brings in leads.", 800000, 1500, 1200],
+    ["Online store", "WooCommerce or Shopify, with checkout and payments.", 1200000, 2500, 2000],
+    ["Web app or SaaS (first version)", "Sign-up, dashboards and the core features to launch.", 3000000, 5000, 4000]
   ],
-  "care": ["Care plan", "Monthly upkeep after launch.", 150000, 150],
-  "hourly": ["Extra work", "Changes and new requests outside a quote or plan.", 30000, 40],
+  "care": ["Care plan", "Monthly upkeep after launch.", 150000, 150, 120],
+  "hourly": ["Extra work", "Changes and new requests outside a quote or plan.", 30000, 40, 35],
   "careIncludes": [
     "Uptime monitoring with alerts",
     "Updates and security checks",
@@ -31,7 +31,7 @@
   "faq": [
     ["Who does the work?", "I do, personally. You won't be passed to a junior or an outsourced team."],
     ["Why are prices shown as 'from'?", "They are the starting point for a simple version. Your exact price depends on pages, features and content, and you get a fixed quote after the brief."],
-    ["Do you charge in Naira or dollars?", "Naira for clients in Nigeria, US dollars for clients abroad."],
+    ["Which currency do you charge in?", "Naira for clients in Nigeria, pounds for clients in the UK, and US dollars everywhere else."],
     ["What is not included?", "Hosting, domains, paid plugins or apps, and other third-party fees. Copywriting and photography are quoted separately if you need them."]
   ]
 }

@@ -1244,14 +1244,14 @@ def page_services(projects):
 # ---------- rates & terms (/services/rates/) ----------
 RATES=json.loads((ROOT/"scripts"/"rates.json").read_text(encoding="utf-8"))
 
-def money(ngn,usd,suffix=""):
-    # Both prices are in the page; the currency switch shows one (.rc[data-cur]).
-    return f'<span class="c-ngn">₦{ngn:,}{suffix}</span><span class="c-usd">${usd:,}{suffix}</span>'
+def money(ngn,usd,gbp,suffix=""):
+    # All prices are in the page; the currency switch shows one (.rc[data-cur]).
+    return f'<span class="c-ngn">₦{ngn:,}{suffix}</span><span class="c-gbp">£{gbp:,}{suffix}</span><span class="c-usd">${usd:,}{suffix}</span>'
 
 def page_rates(projects):
     def card(row,n,suffix="",lead="from "):
-        t,d,ngn,usd=row
-        return f'<li class="svc-item"><span class="svc-n">{n:02d}</span><h3 class="svc-h">{esc(t)}</h3><p class="t-sm">{esc(d)}</p><p class="rc-price"><small>{lead}</small>{money(ngn,usd,suffix)}</p></li>'
+        t,d,ngn,usd,gbp=row
+        return f'<li class="svc-item"><span class="svc-n">{n:02d}</span><h3 class="svc-h">{esc(t)}</h3><p class="t-sm">{esc(d)}</p><p class="rc-price"><small>{lead}</small>{money(ngn,usd,gbp,suffix)}</p></li>'
     builds="".join(card(r,n) for n,r in enumerate(RATES["builds"],1))
     k=len(RATES["builds"])
     ongoing=card(RATES["care"],k+1," / month")+card(RATES["hourly"],k+2," / hour","")
@@ -1261,7 +1261,7 @@ def page_rates(projects):
 <p class="sx-label"><i class="sq" aria-hidden="true"></i><span>Services</span></p>
 <h1 class="h1 text-center">Rates &amp; terms</h1>
 <p class="t-sm text-center rc-lead">Clear starting prices. Every project gets a fixed quote after your brief.</p>
-<div class="rc-switch" role="group" aria-label="Currency"><button type="button" data-cur-btn="ngn" aria-pressed="false">₦ Naira</button><button type="button" data-cur-btn="usd" aria-pressed="true">$ USD</button></div>
+<div class="rc-switch" role="group" aria-label="Currency"><button type="button" data-cur-btn="ngn" aria-pressed="false">₦ NGN</button><button type="button" data-cur-btn="gbp" aria-pressed="false">£ GBP</button><button type="button" data-cur-btn="usd" aria-pressed="true">$ USD</button></div>
 <p class="sx-label"><i class="sq" aria-hidden="true"></i><span>New builds</span></p>
 <ul class="svc-grid rc-grid">{builds}</ul>
 <p class="sx-label"><i class="sq" aria-hidden="true"></i><span>After launch</span></p>
@@ -1279,15 +1279,15 @@ def page_rates(projects):
 <div class="svc-chips">{"".join(f'<a class="svc-chip" href="/services/{x["slug"]}/">{esc(x["name"])}</a>' for x in SERVICE_PAGES)}</div>
 </section>'''
     url=BASE+"/services/rates/"
-    def offer(t,ngn,usd,unit=None):
-        o=[{"@type":"Offer","name":t,"priceSpecification":{"@type":"PriceSpecification","minPrice":v,"priceCurrency":c,**({"unitText":unit} if unit else {})},"seller":{"@id":BASE+"/#person"}} for v,c in ((usd,"USD"),(ngn,"NGN"))]
+    def offer(t,ngn,usd,gbp,unit=None):
+        o=[{"@type":"Offer","name":t,"priceSpecification":{"@type":"PriceSpecification","minPrice":v,"priceCurrency":c,**({"unitText":unit} if unit else {})},"seller":{"@id":BASE+"/#person"}} for v,c in ((usd,"USD"),(gbp,"GBP"),(ngn,"NGN"))]
         return o
-    offers=[x for t,_,n,u in RATES["builds"] for x in offer(t,n,u)]+offer(RATES["care"][0],RATES["care"][2],RATES["care"][3],"MONTH")+offer(RATES["hourly"][0],RATES["hourly"][2],RATES["hourly"][3],"HOUR")
+    offers=[x for t,_,n,u,g in RATES["builds"] for x in offer(t,n,u,g)]+offer(*[RATES["care"][i] for i in (0,2,3,4)],"MONTH")+offer(*[RATES["hourly"][i] for i in (0,2,3,4)],"HOUR")
     ld=[{"@type":"OfferCatalog","@id":url+"#rates","name":"Rates","url":url,"itemListElement":offers},
         {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in RATES["faq"]]},
         {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":BASE+"/"},{"@type":"ListItem","position":2,"name":"Services","item":BASE+"/services/"},{"@type":"ListItem","position":3,"name":"Rates & terms","item":url}]}]
     b=RATES["builds"][0]
-    return shell("Rates & terms",f"Starting prices in Naira and US dollars: websites from ₦{b[2]:,} / ${b[3]:,}, online stores, web apps, SaaS and monthly care plans. Fixed quote after your brief.",body,"/services/rates/",ld=ld)
+    return shell("Rates & terms",f"Starting prices in Naira, pounds and US dollars: websites from ₦{b[2]:,} / £{b[4]:,} / ${b[3]:,}, online stores, web apps, SaaS and monthly care plans. Fixed quote after your brief.",body,"/services/rates/",ld=ld)
 
 def faq_box(order):
     # Renders FAQ items in a chosen order while keeping each item's i18n keys
