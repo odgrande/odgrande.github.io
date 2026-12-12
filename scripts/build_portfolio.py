@@ -638,6 +638,19 @@ def photo_slider(title,images):
 def personal_sliders():
     return "".join(photo_slider(title,folder_images(folder)) for folder,title in PERSONAL_FOLDERS)
 
+def testimonial_cards():
+    # "In their words" cards (About page and home page): real client messages
+    # from hand-off emails; script.js lights the words up as you scroll.
+    tlist=CONFIG.get("testimonials",[])
+    return "".join(
+        f'<figure class="word-card" style="--i:{i}">'
+        f'<span class="word-mark" aria-hidden="true">&ldquo;</span>'
+        f'<blockquote class="word-quote">{esc(t["quote"])}</blockquote>'
+        f'<figcaption class="word-cite"><span class="word-avatar" aria-hidden="true">{esc((t.get("brand") or t["company"].split(",")[-1].strip() or t["name"])[:1])}</span>'
+        f'<span class="word-who"><b>{esc(t["name"])}</b><small>{esc(t["company"])}</small></span>'
+        f'<span class="word-n" aria-hidden="true">{i+1:02d} / {len(tlist):02d}</span></figcaption></figure>'
+        for i,t in enumerate(tlist))
+
 def testimonial_video():
     d=resolve_dir("Personal Videos")
     if not d.exists():return ""
@@ -724,7 +737,6 @@ def page_home(projects):
     hero_portrait=find_personal(PORTRAIT_HERO) or (personal_images()[0] if personal_images() else "")
     about_portrait=find_personal(PORTRAIT_ABOUT) or hero_portrait
     featured=[p for p in projects if p.get("featured")]
-    services=accordion_box(CONFIG["services"])
     reel=home_reel_video(projects)
     # Hero: full-height black-and-white portrait on the right, fading into
     # the page; the name huge and dot-matrix top-left with its pronunciation;
@@ -757,9 +769,11 @@ def page_home(projects):
 
 {world_map(projects)}
 
-<section class="container container-md" data-reveal>
+<section class="container container-lg svc-wrap" style="align-items:center" data-reveal>
+<p class="sx-label"><i class="sq" aria-hidden="true"></i><span>What I do</span></p>
 <h2 class="h2 text-center" data-i18n="services_heading">Services</h2>
-{services}
+<ul class="svc-grid svc-grid-cards">{service_cards()}</ul>
+<div class="gate-actions svc-cta"><a class="btn" href="/services/"><span>All services</span></a><a class="btn" href="/services/rates/"><span>Rates &amp; terms</span></a></div>
 </section>
 
 <section class="container container-lg" style="align-items:center" data-reveal>
@@ -781,8 +795,14 @@ def page_home(projects):
 
 {f'''<section class="container container-md" style="align-items:center" data-reveal>
 <h2 class="h2 text-center">A Quick Hello</h2>
-<div class="video-frame"><video controls preload="metadata" playsinline poster="/assets/theme/video-poster.svg"><source src="{esc(reel)}"></video></div>
+<div class="video-frame"><video class="hello-video" controls muted loop autoplay playsinline preload="metadata" poster="/assets/theme/video-poster.svg"><source src="{esc(reel)}"></video></div>
 </section>''' if reel else ""}
+
+{f'''<section class="container container-xl words-section">
+<h2 class="h2 text-center" data-reveal data-i18n="testimonials_heading">In Their Words</h2>
+<p class="t-sm text-center words-sub" data-i18n="testimonials_sub">Straight from the inbox: what clients wrote back after their site was handed over.</p>
+<div class="words-stack">{testimonial_cards()}</div>
+</section>''' if CONFIG.get("testimonials") else ""}
 
 {marquee(["Let's Build Something Great","Open For Work"])}
 
@@ -994,15 +1014,7 @@ def page_about():
     # "In their words": real client messages (from hand-off emails), each a
     # sticky card in a stack; script.js lights the words up as you scroll and
     # tucks each card back as the next one arrives.
-    tlist=CONFIG.get("testimonials",[])
-    quotes="".join(
-        f'<figure class="word-card" style="--i:{i}">'
-        f'<span class="word-mark" aria-hidden="true">&ldquo;</span>'
-        f'<blockquote class="word-quote">{esc(t["quote"])}</blockquote>'
-        f'<figcaption class="word-cite"><span class="word-avatar" aria-hidden="true">{esc((t.get("brand") or t["company"].split(",")[-1].strip() or t["name"])[:1])}</span>'
-        f'<span class="word-who"><b>{esc(t["name"])}</b><small>{esc(t["company"])}</small></span>'
-        f'<span class="word-n" aria-hidden="true">{i+1:02d} / {len(tlist):02d}</span></figcaption></figure>'
-        for i,t in enumerate(tlist))
+    quotes=testimonial_cards()
     video_html=f'<div class="video-frame"><video controls preload="metadata" playsinline poster="/assets/theme/video-poster.svg"><source src="{esc(video)}"></video></div>' if video else ""
     wall=[x for x in archive_images()+personal_images() if x not in (portrait,magic_hero)]
     wall=list(dict.fromkeys(wall))
@@ -1119,7 +1131,7 @@ def page_start():
     needs=[("New website","bf_o_website","A new website"),("Online shop","bf_o_shop","An online shop"),("Redesign","bf_o_redesign","A redesign of my site"),
            ("WordPress plugin / custom feature","bf_o_plugin","A WordPress plugin or custom feature"),("Fix or speed up a site","bf_o_fix","Fix or speed up my site"),
            ("Branding / design","bf_o_brand","Branding or design"),("Something else","bf_o_other","Something else")]
-    platforms=[("WordPress","bf_o_wp","WordPress"),("Shopify","bf_o_shopify","Shopify"),("Webflow","bf_o_webflow","Webflow"),
+    platforms=[("WordPress","bf_o_wp","WordPress"),("Shopify","bf_o_shopify","Shopify"),("Webflow","bf_o_webflow","Webflow"),("Wix","bf_o_wix","Wix"),
                ("Custom-built","bf_o_custom","Custom-built"),("Not sure, help me choose","bf_o_unsure","Not sure, help me choose")]
     features=[("Online payments","bf_o_pay","Online payments"),("Bookings / appointments","bf_o_book","Bookings or appointments"),("Event ticketing","bf_o_tickets","Event ticketing"),
               ("Multiple languages","bf_o_lang","Multiple languages"),("Blog / news","bf_o_blog","Blog or news"),("Member login","bf_o_members","Member login"),
@@ -1223,6 +1235,9 @@ def page_service(svc,projects):
     og=f'{BASE}/og/{picks[0]["slug"]}.jpg' if picks and picks[0].get("images") else None
     return shell(svc["metaTitle"],svc["description"],body,f'/services/{svc["slug"]}/',og_image=og,ld=ld)
 
+def service_cards(tag="h3"):
+    return "".join(f'<li><a class="svc-card" href="/services/{x["slug"]}/"><span class="svc-n">{n:02d}</span><{tag} class="svc-h">{esc(x["name"])}</{tag}><p class="t-sm">{esc(x["intro"])}</p><span class="svc-go" aria-hidden="true">&#8594;</span></a></li>' for n,x in enumerate(SERVICE_PAGES,1))
+
 def page_services(projects):
     by={p["slug"]:p for p in projects}
     covers=[]
@@ -1232,7 +1247,7 @@ def page_services(projects):
             if p and p.get("images"):
                 c=p.get("featuredHomeImage") or p["images"][0]
                 if c not in covers:covers.append(c)
-    cards="".join(f'<li><a class="svc-card" href="/services/{x["slug"]}/"><span class="svc-n">{n:02d}</span><h2 class="svc-h">{esc(x["name"])}</h2><p class="t-sm">{esc(x["intro"])}</p><span class="svc-go" aria-hidden="true">&#8594;</span></a></li>' for n,x in enumerate(SERVICE_PAGES,1))
+    cards=service_cards("h2")
     body=f'''{tile_hero(covers,"svc_label","Services",'<h1 class="wx-title">Services</h1>','<p class="wx-intro">SaaS, custom web apps, WordPress, Shopify and online stores, designed and built by one person.</p>',dim=True)}
 <section class="container container-lg svc-wrap" data-reveal>
 <ul class="svc-grid svc-grid-cards">{cards}</ul>
