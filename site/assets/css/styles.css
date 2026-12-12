@@ -1331,10 +1331,27 @@ html,body{max-width:100%;overflow-x:clip}
 .rc-terms .t-sm{margin:.4rem 0 0;color:var(--muted)}
 .rc-term-h{font-size:1.5rem}
 
-/* ---------- cursor talk: a speech bubble the cursor drags around (desktop only) ---------- */
-.ctalk{position:fixed;left:0;top:0;z-index:2147482999;pointer-events:none;max-width:260px;padding:.55rem .85rem;border-radius:14px 14px 14px 4px;background:var(--paper);color:var(--ink);font-family:var(--mono);font-size:.8rem;line-height:1.35;font-weight:600;box-shadow:0 8px 28px color-mix(in oklch,var(--ink) 35%,transparent);opacity:0;transform-origin:0 0;transition:opacity .25s ease;will-change:transform,opacity;white-space:normal}
-.ctalk.is-on{opacity:1}
-.ctalk .ctalk-e{display:inline-block;margin-left:.3rem;transform-origin:50% 70%}
-.ctalk.is-on .ctalk-e{animation:ctalk-pop .5s cubic-bezier(.3,1.6,.5,1) both}
-@keyframes ctalk-pop{0%{transform:scale(0) rotate(-20deg)}100%{transform:scale(1) rotate(0)}}
-@media (hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.ctalk{display:none}}
+/* ---------- cursor talk: words that ride exactly on the mouse, no box, with a fading smoke trail ---------- */
+.ctalk{position:fixed;left:0;top:0;z-index:2147482999;pointer-events:none;display:flex;align-items:center;gap:.45rem;white-space:nowrap;color:var(--paper);font-family:var(--mono);font-size:.86rem;font-weight:700;letter-spacing:.01em;text-shadow:0 0 10px var(--ink),0 0 2px var(--ink);will-change:transform}
+.ctalk-in{display:flex;align-items:center;gap:.45rem;opacity:0;transform:translateY(6px);filter:blur(4px);transition:opacity .28s ease,transform .28s ease,filter .28s ease}
+.ctalk.is-on .ctalk-in{opacity:1;transform:none;filter:none}
+.ctalk.is-off .ctalk-in{opacity:0;transform:translateY(-10px) scale(1.04);filter:blur(8px);transition-duration:.6s}
+.ctalk-e{display:inline-block;font-size:1.9rem;line-height:1;text-shadow:none;transform-origin:50% 60%}
+.ctalk-e.m-wave{animation:ct-wave 1s ease-in-out 2;transform-origin:70% 80%}
+.ctalk-e.m-point{animation:ct-bob .7s ease-in-out 3}
+.ctalk-e.m-love{animation:ct-beat .9s ease-in-out 3}
+.ctalk-e.m-angry{animation:ct-shake .09s linear 10,ct-red 1.2s ease forwards}
+.ctalk-e.m-dizzy{animation:ct-spin 1.1s cubic-bezier(.4,0,.2,1) 2}
+.ctalk-e.m-sweat{animation:ct-hop .55s ease-in-out 3}
+.ctalk-e.m-pop{animation:ct-pop .5s cubic-bezier(.3,1.7,.5,1) both}
+.ctalk-e.m-bump{animation:ct-pop .35s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes ct-wave{0%,100%{transform:rotate(0)}25%{transform:rotate(22deg)}50%{transform:rotate(-12deg)}75%{transform:rotate(18deg)}}
+@keyframes ct-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+@keyframes ct-beat{0%,100%{transform:scale(1)}30%{transform:scale(1.28)}50%{transform:scale(.96)}70%{transform:scale(1.15)}}
+@keyframes ct-shake{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-3px) rotate(-6deg)}75%{transform:translateX(3px) rotate(6deg)}}
+@keyframes ct-red{to{filter:drop-shadow(0 0 8px rgba(255,40,40,.85)) saturate(1.4)}}
+@keyframes ct-spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@keyframes ct-hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-8px)}}
+@keyframes ct-pop{0%{transform:scale(.3) rotate(-15deg)}100%{transform:scale(1) rotate(0)}}
+.ctalk-smoke{position:fixed;inset:0;z-index:2147482998;pointer-events:none}
+@media (hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.ctalk,.ctalk-smoke{display:none}}
