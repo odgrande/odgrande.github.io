@@ -1,0 +1,136 @@
+[
+  {
+    "slug": "saas-developer",
+    "name": "SaaS Developer",
+    "short": "SaaS products",
+    "metaTitle": "SaaS Developer: Design & Full-Stack Build",
+    "description": "Freelance SaaS developer. I design and build SaaS products end to end: sign-up, dashboards, roles, payments and installable web apps, with React, Node.js and PostgreSQL.",
+    "intro": "SaaS products designed and built end to end, by one person.",
+    "builds": [
+      ["Sign-up and accounts", "Log-in, teams, roles and permissions done properly."],
+      ["Dashboards", "Clear screens that show your users what matters first."],
+      ["Subscriptions and payments", "Plans, billing and payment flows that just work."],
+      ["Installable web apps", "Works on any phone like an app, with alerts and offline mode."],
+      ["Plugins and add-ons", "Products that live inside WordPress and sell through it."],
+      ["Landing pages", "A marketing site that explains the product and gets sign-ups."]
+    ],
+    "projects": ["woriki-project", "prepmaster-plugin-project", "mailoptin-project", "addoz-project"],
+    "faq": [
+      ["Can you build my SaaS from idea to launch?", "Yes. I design the screens, build the front end and back end, set up payments and put it live. Woriki is a SaaS product I designed and built end to end."],
+      ["What tech do you use for SaaS?", "React and TypeScript on the front end, with Node.js or PHP and PostgreSQL behind it. I pick what fits your product and your budget."],
+      ["Can you build a WordPress plugin as a product?", "Yes. PrepMaster is a WordPress plugin product I built, with licensing through Freemius."],
+      ["Do you design the product too?", "Yes. Design and code come from the same person, so what you approve is what ships."]
+    ]
+  },
+  {
+    "slug": "custom-web-applications",
+    "name": "Custom Web Applications",
+    "short": "Custom web apps",
+    "metaTitle": "Custom Web Application Developer",
+    "description": "Custom web applications built around how your business works: portals, platforms, internal tools, APIs and AI features. Full-stack design and development by Odunayo Bolarinwa.",
+    "intro": "Web apps built around how your business works, not the other way round.",
+    "builds": [
+      ["Client and staff portals", "One place for your customers or team to log in and get things done."],
+      ["Custom platforms", "Recruitment, bookings, stock, records: whatever your business runs on."],
+      ["Internal tools", "Replace spreadsheets and paper with something faster."],
+      ["APIs and integrations", "Connect payments, email and the tools you already use."],
+      ["AI features", "Chat assistants and automation where they save real time."],
+      ["Design included", "I design the screens as well as build them."]
+    ],
+    "projects": ["addoz-project", "woriki-project", "daffodils-project", "discover234-project"],
+    "faq": [
+      ["What is a custom web application?", "Software that runs in the browser and is built for your business alone, instead of an off-the-shelf tool you have to bend to fit."],
+      ["What tech do you use?", "React, Next.js and TypeScript on the front end; Node.js, PHP or Python/Django with PostgreSQL behind it. I choose what fits the job."],
+      ["Can you add AI to my app?", "Yes, where it helps. Daffodils Africa and Discover234 both run AI chatbots I built."],
+      ["Can you take over an app someone else started?", "Yes. I can read the existing code, fix what is broken and keep building from there."]
+    ]
+  },
+  {
+    "slug": "wordpress-developer",
+    "name": "WordPress Developer",
+    "short": "WordPress",
+    "metaTitle": "WordPress Developer: Custom Themes, Plugins & WooCommerce",
+    "description": "Freelance WordPress developer: custom themes, plugins, Elementor and WooCommerce builds for businesses in the UK, USA, Canada and Nigeria. See live client sites.",
+    "intro": "Fast, custom WordPress sites your team can update without calling a developer.",
+    "builds": [
+      ["Custom themes", "Built from your design, not a bought template."],
+      ["Custom plugins", "Features WordPress doesn't do out of the box, like ticketing or bookings."],
+      ["Elementor builds", "Pages your team can edit without breaking the layout."],
+      ["WooCommerce", "Shops, carts, checkouts and payments."],
+      ["Speed and SEO", "Clean code, caching and Yoast set up right."],
+      ["Takeovers and fixes", "Fixes and new features on sites someone else built."]
+    ],
+    "projects": ["caw-lagos-project", "cultur-fm-main-project", "blast-music-fest-project", "youzed-project", "snap-and-stem-main-project", "prepmaster-plugin-project"],
+    "faq": [
+      ["Do you build custom themes or use templates?", "Custom. Each site is built for the business it serves, so it loads fast and looks like no one else's."],
+      ["Can you fix or take over my existing WordPress site?", "Yes. A lot of my work is fixes and new features on sites I did not originally build."],
+      ["Can I edit the site myself after launch?", "Yes. I set it up so your team can change text, photos and pages without touching code."],
+      ["Do you write custom WordPress plugins?", "Yes. I have built custom plugins for client sites such as CULTUR FM, and PrepMaster is a plugin product of my own."]
+    ]
+  },
+  {
+    "slug": "shopify-developer",
+    "name": "Shopify Developer",
+    "short": "Shopify",
+    "metaTitle": "Shopify Developer: Custom Liquid Themes & Stores",
+    "description": "Freelance Shopify developer building custom Liquid themes and stores that sell. See the Daily Glow store I built for a US client, plus my wider e-commerce work.",
+    "intro": "Custom Shopify themes written in Liquid, built to sell from day one.",
+    "builds": [
+      ["Custom Liquid themes", "Built from scratch around your brand, not a resold template."],
+      ["Theme changes", "New sections, product page changes and fixes on your current theme."],
+      ["Product pages that sell", "Clear photos, variants and add-to-cart on every screen size."],
+      ["Store setup", "Collections, menus, shipping and payments ready for launch."],
+      ["Speed", "Lean code so the store stays fast on phones."]
+    ],
+    "projects": ["glowbar-project", "cultur-totes-project", "snap-and-stem-photography-project", "borrowacam-project"],
+    "faq": [
+      ["Do you build Shopify themes from scratch?", "Yes. The Daily Glow store in Illinois, USA runs on a custom Liquid theme I wrote from scratch, and it took its first order on day one."],
+      ["Can you change my current Shopify theme?", "Yes. I can add sections, rework product pages or fix what is broken without starting over."],
+      ["Shopify or WooCommerce: which should I pick?", "Shopify if you want hosting and updates handled for you. WooCommerce if you want full control or already run WordPress. I build on both and will tell you which fits."]
+    ]
+  },
+  {
+    "slug": "ecommerce-website-developer",
+    "name": "E-commerce Developer",
+    "short": "E-commerce",
+    "metaTitle": "E-commerce Website Developer: WooCommerce & Shopify Stores",
+    "description": "Online stores on WooCommerce and Shopify with smooth checkouts and Stripe, Apple Pay and Google Pay. Live stores for clients in the UK, USA and Canada.",
+    "intro": "Online stores with a checkout people actually finish.",
+    "builds": [
+      ["WooCommerce stores", "Shops on WordPress that you fully own and control."],
+      ["Shopify stores", "Custom Liquid themes on Shopify."],
+      ["Cart and checkout", "Fewer steps and clear totals, so fewer abandoned carts."],
+      ["Payments", "Stripe, Moneris, Apple Pay and Google Pay."],
+      ["Bookings and rentals", "Book a session or rent equipment, paid online."],
+      ["Order emails", "Branded order and shipping emails that match your store."]
+    ],
+    "projects": ["cultur-totes-project", "glowbar-project", "cultur-fm-main-project", "snap-and-stem-photography-project", "borrowacam-project", "snap-and-stem-main-project"],
+    "faq": [
+      ["Which payment methods can you add?", "Stripe, Moneris, Apple Pay and Google Pay, plus most gateways that WooCommerce or Shopify support."],
+      ["Can you fix my checkout?", "Yes. I find where buyers drop off and fix the cart and checkout steps."],
+      ["Do you build booking or rental stores?", "Yes. Snap and Stem Photography takes session bookings online, and Borrow A Camera rents out camera equipment."]
+    ]
+  },
+  {
+    "slug": "web-designer-lagos",
+    "name": "Web Designer in Lagos",
+    "short": "Lagos, Nigeria",
+    "metaTitle": "Web Designer & Developer in Lagos, Nigeria",
+    "description": "Lagos-based web designer and developer. Custom websites, online stores and web apps for Nigerian businesses, with clients in the UK, USA and Canada too.",
+    "intro": "Websites for Nigerian businesses, built to the same standard as my UK and US work.",
+    "builds": [
+      ["Business websites", "A clear site that makes people trust you and get in touch."],
+      ["Online stores", "Sell online and take payments."],
+      ["Web apps and SaaS", "Custom tools for how your business runs."],
+      ["Brand identity", "Logo, colours and type, if you need them too."],
+      ["Fixes and redesigns", "Make an old site fast and modern again."],
+      ["Built for phones first", "Most of your customers visit on mobile, so every page starts there."]
+    ],
+    "projects": ["woriki-project", "addoz-project", "daffodils-project", "project234foundation-project", "giftcardsnaira-project", "olaedo-branding-project"],
+    "faq": [
+      ["Do you only work with Lagos businesses?", "No. I am based in Lagos and work with clients across Nigeria, plus the UK, USA and Canada."],
+      ["Can you build an online store for my Nigerian business?", "Yes. I build stores on WooCommerce or Shopify, and custom ones when you need more."],
+      ["How do we work together?", "Fill in the 3-minute project brief. I reply by email with a plan, a timeline and next steps."]
+    ]
+  }
+]

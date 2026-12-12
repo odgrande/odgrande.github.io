@@ -396,7 +396,7 @@ def footer():
     site=CONFIG["site"]
     first=esc(site["name"].split()[0])
     socials="".join(f'<a href="{esc(u)}" target="_blank" rel="noopener">{esc(t.replace(" (TWITTER)","").title().replace("Linkedin","LinkedIn").replace("Github","GitHub").replace("Whatsapp","WhatsApp"))} <span aria-hidden="true">&#8599;</span></a>' for t,u in socials_list())
-    legal=" · ".join(f'<a class="legal-link" href="{u}"><span{f" data-i18n={chr(34)}{k}{chr(34)}" if k else ""}>{t}</span></a>' for t,u,k in (("Privacy","/privacy/","footer_privacy"),("Cookies","/cookies/","footer_cookies"),("Sitemap","/sitemap/","footer_sitemap"),("FAQ","/faq/","footer_faq"),("Changelog","/changelog/","footer_changelog"),("RSS","/feed.xml","")))
+    legal=" · ".join(f'<a class="legal-link" href="{u}"><span{f" data-i18n={chr(34)}{k}{chr(34)}" if k else ""}>{t}</span></a>' for t,u,k in (("Services","/services/",None),("Privacy","/privacy/","footer_privacy"),("Cookies","/cookies/","footer_cookies"),("Sitemap","/sitemap/","footer_sitemap"),("FAQ","/faq/","footer_faq"),("Changelog","/changelog/","footer_changelog"),("RSS","/feed.xml","")))
     return f'''<footer class="fz" data-reveal>
 <p class="sx-label"><i class="sq" aria-hidden="true"></i><span data-i18n="fz_label">Let's talk</span></p>
 <h2 class="fz-big"><span data-i18n="fz_big_a">Got an idea?</span><br><span data-i18n="fz_big_b">Let's make it</span><br><em data-i18n="fz_big_c">real</em></h2>
@@ -823,6 +823,8 @@ def page_works(projects):
 <section class="container container-lg" style="align-items:center" data-reveal>
 <div id="works-filter" class="works-filter" aria-label="Filter projects"></div>
 <div class="work-grid" id="works-grid">{"".join(work_card(p) for p in projects)}</div>
+<p class="sx-label svc-more-label"><i class="sq" aria-hidden="true"></i><span>Hire me for</span></p>
+<div class="svc-chips">{"".join(f'<a class="svc-chip" href="/services/{x["slug"]}/">{esc(x["name"])}</a>' for x in SERVICE_PAGES)}</div>
 </section>'''
     return shell("Works","Websites, e-commerce builds, digital products, plugins and brand projects.",body,"/works/")
 
@@ -1176,6 +1178,69 @@ def page_start():
 </section>'''
     return shell("Start a project",f"Plan your web app, website or online shop with {site['name']}: a 3-minute project brief.",body,"/start/",show_cta=False,bare=True)
 
+# ---------- service pages (/services/ and /services/<slug>/) ----------
+# Content lives in scripts/service_pages.json: one landing page per service
+# clients search for, each linking to the real case studies that prove it.
+SERVICE_PAGES=json.loads((ROOT/"scripts"/"service_pages.json").read_text(encoding="utf-8"))
+
+def svc_faq(items):
+    rows="".join(f'<div class="accordion-item"><button class="accordion-trigger" type="button"><span class="t-xl"><span class="num">{n}.</span> {esc(q)}</span>{CHEVRON}</button><div class="accordion-content"><p class="t-sm">{esc(a)}</p></div></div>' for n,(q,a) in enumerate(items,1))
+    return f'<div class="accordion-box">{rows}</div>'
+
+def svc_cta():
+    return '<div class="gate-actions svc-cta"><a class="btn" href="/start/"><span data-i18n="start_project_btn">Start a project</span></a><a class="btn" href="/works/"><span data-i18n="all_works_btn">All Works</span></a></div>'
+
+def page_service(svc,projects):
+    by={p["slug"]:p for p in projects}
+    picks=[by[x] for x in svc["projects"] if x in by]
+    covers=[(p.get("featuredHomeImage") or p["images"][0]) for p in picks if p.get("images")]
+    covers=(covers*4)[:16] if covers else covers
+    builds="".join(f'<li class="svc-item"><span class="svc-n">{n:02d}</span><h3 class="svc-h">{esc(t)}</h3><p class="t-sm">{esc(d)}</p></li>' for n,(t,d) in enumerate(svc["builds"],1))
+    others="".join(f'<a class="svc-chip" href="/services/{x["slug"]}/">{esc(x["name"])}</a>' for x in SERVICE_PAGES if x["slug"]!=svc["slug"])
+    body=f'''{tile_hero(covers,"svc_label","Service",f'<h1 class="wx-title wx-title-md">{esc(svc["name"])}</h1>',f'<p class="wx-intro">{esc(svc["intro"])}</p>',dim=True)}
+<section class="container container-lg svc-wrap" data-reveal>
+<p class="sx-label"><i class="sq" aria-hidden="true"></i><span>What I build</span></p>
+<ul class="svc-grid">{builds}</ul>
+{svc_cta()}
+</section>
+<section class="container container-lg" style="align-items:center" data-reveal>
+<p class="sx-label"><i class="sq" aria-hidden="true"></i><span>Live client work</span></p>
+<h2 class="h3 text-center">Proof, not promises</h2>
+<div class="work-grid">{"".join(work_card(p) for p in picks)}</div>
+</section>
+<section class="container container-md" data-reveal>
+<p class="sx-label"><i class="sq" aria-hidden="true"></i><span>Questions</span></p>
+{svc_faq(svc["faq"])}
+{svc_cta()}
+<p class="sx-label svc-more-label"><i class="sq" aria-hidden="true"></i><span>Other services</span></p>
+<div class="svc-chips">{others}<a class="svc-chip" href="/services/">All services</a></div>
+</section>'''
+    url=f'{BASE}/services/{svc["slug"]}/'
+    ld=[{"@type":"Service","@id":url+"#service","name":svc["name"],"serviceType":svc["name"],"url":url,"description":svc["description"],
+         "provider":{"@id":BASE+"/#person"},"areaServed":["Nigeria","United Kingdom","United States","Canada","Worldwide"]},
+        {"@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in svc["faq"]]},
+        {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":BASE+"/"},{"@type":"ListItem","position":2,"name":"Services","item":BASE+"/services/"},{"@type":"ListItem","position":3,"name":svc["name"],"item":url}]}]
+    og=f'{BASE}/og/{picks[0]["slug"]}.jpg' if picks and picks[0].get("images") else None
+    return shell(svc["metaTitle"],svc["description"],body,f'/services/{svc["slug"]}/',og_image=og,ld=ld)
+
+def page_services(projects):
+    by={p["slug"]:p for p in projects}
+    covers=[]
+    for svc in SERVICE_PAGES:
+        for x in svc["projects"]:
+            p=by.get(x)
+            if p and p.get("images"):
+                c=p.get("featuredHomeImage") or p["images"][0]
+                if c not in covers:covers.append(c)
+    cards="".join(f'<li><a class="svc-card" href="/services/{x["slug"]}/"><span class="svc-n">{n:02d}</span><h2 class="svc-h">{esc(x["name"])}</h2><p class="t-sm">{esc(x["intro"])}</p><span class="svc-go" aria-hidden="true">&#8594;</span></a></li>' for n,x in enumerate(SERVICE_PAGES,1))
+    body=f'''{tile_hero(covers,"svc_label","Services",'<h1 class="wx-title">Services</h1>','<p class="wx-intro">SaaS, custom web apps, WordPress, Shopify and online stores, designed and built by one person.</p>',dim=True)}
+<section class="container container-lg svc-wrap" data-reveal>
+<ul class="svc-grid svc-grid-cards">{cards}</ul>
+{svc_cta()}
+</section>'''
+    ld=[{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":n,"url":f'{BASE}/services/{x["slug"]}/',"name":x["name"]} for n,x in enumerate(SERVICE_PAGES,1)]}]
+    return shell("Services","Freelance SaaS developer, custom web application developer, WordPress, Shopify and e-commerce developer. Designed and built by Odunayo Bolarinwa for clients in the UK, USA, Canada and Nigeria.",body,"/services/",ld=ld)
+
 def faq_box(order):
     # Renders FAQ items in a chosen order while keeping each item's i18n keys
     # tied to its position in site_config (faq_q_N / faq_a_N). An optional
@@ -1300,7 +1365,7 @@ def page_sitemap(projects):
     def col(heading,i18n_key,links):
         items="".join(f'<li><a class="link-inline" href="{u}">{esc(t)}</a></li>' for t,u in links)
         return f'<div style="display:flex;flex-direction:column;gap:.75rem"><h2 class="h5" data-i18n="{i18n_key}">{esc(heading)}</h2><ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.5rem">{items}</ul></div>'
-    main_pages=[("Home","/"),("Works","/works/"),("About","/about/"),("Credentials","/credentials/"),("Contact","/contact/"),("Start a project","/start/"),("FAQ","/faq/"),("Changelog","/changelog/")]
+    main_pages=[("Home","/"),("Works","/works/"),("Services","/services/"),("About","/about/"),("Credentials","/credentials/"),("Contact","/contact/"),("Start a project","/start/"),("FAQ","/faq/"),("Changelog","/changelog/")]
     legal_pages=[("Privacy Policy","/privacy/"),("Cookie Policy","/cookies/"),("Sitemap","/sitemap/")]
     project_links=[(p["title"],f'/works/{p["slug"]}/') for p in projects]
     body=f'''<section class="container container-md" data-reveal>
@@ -1308,6 +1373,7 @@ def page_sitemap(projects):
 <p class="t-sm text-center" style="color:var(--muted)" data-i18n="sitemap_sub">Every page on this site, in one place.</p>
 <div style="display:flex;flex-direction:column;gap:2.5rem;margin-top:1rem">
 {col("Main Pages","sitemap_main_pages",main_pages)}
+{col("Services","sitemap_services",[(x["name"],f'/services/{x["slug"]}/') for x in SERVICE_PAGES])}
 {col("Works","works_heading",project_links)}
 {col("Legal","sitemap_legal",legal_pages)}
 </div>
@@ -1449,10 +1515,10 @@ def write_og_images(projects,mapping):
 def write_seo_files(projects):
     # robots.txt + sitemap.xml so search engines find every page.
     base="https://odunayobolarinwa.com"
-    paths=["/","/works/","/about/","/credentials/","/contact/","/start/","/faq/","/changelog/","/privacy/","/cookies/","/sitemap/"]+[f"/works/{p['slug']}/" for p in projects]
+    paths=["/","/works/","/services/"]+[f"/services/{x['slug']}/" for x in SERVICE_PAGES]+["/about/","/credentials/","/contact/","/start/","/faq/","/changelog/","/privacy/","/cookies/","/sitemap/"]+[f"/works/{p['slug']}/" for p in projects]
     # lastmod = the date of the newest changelog entry, so crawlers know to revisit.
     lastmod=CONFIG["changelog"][0][1]
-    prio={"/":"1.0","/works/":"0.9","/start/":"0.9","/about/":"0.8","/contact/":"0.8","/credentials/":"0.6","/faq/":"0.6"}
+    prio={"/":"1.0","/works/":"0.9","/start/":"0.9","/services/":"0.9",**{f"/services/{x['slug']}/":"0.9" for x in SERVICE_PAGES},"/about/":"0.8","/contact/":"0.8","/credentials/":"0.6","/faq/":"0.6"}
     imgs={f"/works/{p['slug']}/":p for p in projects}
     def entry(u):
         x=f"<url><loc>{base}{u}</loc><lastmod>{lastmod}</lastmod><priority>{prio.get(u,'0.7' if u in imgs else '0.3')}</priority>"
@@ -1490,6 +1556,10 @@ def main():
     (SITE/"credentials").mkdir();(SITE/"credentials"/"index.html").write_text(page_credentials(),encoding="utf-8")
     (SITE/"contact").mkdir();(SITE/"contact"/"index.html").write_text(page_contact(),encoding="utf-8")
     (SITE/"start").mkdir();(SITE/"start"/"index.html").write_text(page_start(),encoding="utf-8")
+    (SITE/"services").mkdir();(SITE/"services"/"index.html").write_text(page_services(projects),encoding="utf-8")
+    for svc in SERVICE_PAGES:
+        d=SITE/"services"/svc["slug"];d.mkdir()
+        (d/"index.html").write_text(page_service(svc,projects),encoding="utf-8")
     (SITE/"faq").mkdir();(SITE/"faq"/"index.html").write_text(page_faq(),encoding="utf-8")
     (SITE/"changelog").mkdir();(SITE/"changelog"/"index.html").write_text(page_changelog(),encoding="utf-8")
     (SITE/"privacy").mkdir();(SITE/"privacy"/"index.html").write_text(page_privacy(),encoding="utf-8")
