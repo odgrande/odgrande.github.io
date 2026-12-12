@@ -2341,3 +2341,130 @@
     entries.forEach((e) => { if (e.isIntersecting) play(); else v.pause(); });
   }, { threshold: 0.35 }).observe(v);
 })();
+
+// ---------- cursor talk: the cursor drags a little speech bubble that comments on
+// where you are and what you're doing (desktop mouse only, English only, never with
+// reduced motion, never while typing). Lines are short, curated and a bit cheeky;
+// each section speaks once per visit, with a cooldown so it never nags. ----------
+(() => {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const el = document.createElement('div');
+  el.className = 'ctalk'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<span class="ctalk-t"></span><span class="ctalk-e"></span>';
+  document.body.appendChild(el);
+  const tEl = el.querySelector('.ctalk-t'), eEl = el.querySelector('.ctalk-e');
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+  // [text, emoji]
+  const L = {
+    hello: [['Hello, welcome!', '👋'], ["Hi! I'm the cursor, and yes, I can talk", '😄']],
+    hero: [['Scroll down, the good stuff is below', '⬇️'], ['The work is just down there', '👇']],
+    works: [['Every one of these is a live site', '🔗'], ['Real clients, real launches', '🚀']],
+    card: [['Ooh, good choice', '😍'], ['Go on, click it', '😏'], ['I enjoyed building this one', '🛠️']],
+    map: [['Clients in Nigeria, the UK, the USA and Canada', '🌍'], ['From Lagos to London to Seattle', '✈️']],
+    services: [['Pick one. I do all of them', '😎'], ['SaaS, Shopify, WordPress, Wix... I do them all', '✅']],
+    svcCard: [['Click to see the proof', '👀'], ['Good pick', '👌']],
+    about: [["That's me. Nice to meet you", '🙋🏾‍♂️'], ['Yes, a real person builds all of this', '☕']],
+    video: [["Turn the sound on, I don't bite", '🔊'], ['Say hi back', '👋']],
+    words: [["Don't just take my word for it", '😉'], ['Real messages from real clients', '💌']],
+    faq: [['No question is a silly question', '🙌'], ['Short, straight answers', '📌']],
+    footer: [['You made it to the end', '🎉'], ["So, shall we build something together?", '🤝']],
+    start: [['Yes! Click it', '😁'], ['Best button on the page', '⭐']],
+    mail: [['I reply within a day or two', '📬']],
+    rates: [['Prices first. No hidden fees', '🤝']],
+    rcSwitch: [['Naira, pounds or dollars. You choose', '💱']],
+    brief: [['It only takes 3 minutes', '⏱️'], ['Tell me about your idea', '📝']],
+    idle: [["Don't be tired, scroll to the next section", '😅'], ['Are you still there? There is more below', '👀'], ["Take your time, I'll wait", '🧘🏾‍♂️']],
+    glide: [["Wheee, I'm gliding", '😊'], ['Nice and smooth', '😎']],
+    shake: [["Easy! You're making me dizzy", '😵‍💫'], ["Calm down, the site isn't going anywhere", '😂']],
+    fast: [["Slow down, you're missing the good parts", '🏎️']],
+  };
+
+  let x = -100, y = -100, bx = -100, by = -100, vx = 0, raf = 0, active = false;
+  let hideT = 0, lastShown = 0, cur = '';
+  const said = new Set();
+  const busy = () => document.documentElement.classList.contains('veil') || document.querySelector('#gate:not([hidden])')?.offsetParent && !document.documentElement.classList.contains('gate-skip');
+
+  const loop = () => {
+    const nx = bx + (x + 20 - bx) * 0.14, ny = by + (y + 22 - by) * 0.14;
+    vx = nx - bx; bx = nx; by = ny;
+    const tilt = Math.max(-12, Math.min(12, -vx * 0.6));
+    el.style.transform = `translate3d(${bx}px, ${by}px, 0) rotate(${tilt}deg)`;
+    raf = (Math.abs(x + 20 - bx) + Math.abs(y + 22 - by) > 0.4 || Math.abs(tilt) > 0.2) ? requestAnimationFrame(loop) : 0;
+  };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
+
+  // say(key, {force, once, ms}): once = only the first time per visit; cooldown 2.5s unless forced
+  const say = (key, o = {}) => {
+    if (!active || busy() || !/^en/i.test(document.documentElement.lang || 'en')) { hush(); return; }
+    const now = Date.now();
+    if (o.once !== false && said.has(key)) return;
+    if (!o.force && now - lastShown < 2500) return;
+    const [text, emo] = pick(L[key]);
+    tEl.textContent = text; eEl.textContent = emo;
+    el.classList.remove('is-on'); void el.offsetWidth; el.classList.add('is-on');
+    said.add(key); lastShown = now; cur = key;
+    clearTimeout(hideT); hideT = setTimeout(() => el.classList.remove('is-on'), o.ms || 3200);
+  };
+  const hush = () => { clearTimeout(hideT); el.classList.remove('is-on'); };
+
+  // movement: glide (steady, smooth) and shake (fast direction flips)
+  let lastX = 0, lastY = 0, lastT = 0, glideMs = 0, flips = 0, lastDir = 0, flipT = 0, idleT = 0;
+  const armIdle = () => {
+    clearTimeout(idleT);
+    idleT = setTimeout(() => {
+      const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 40;
+      if (!atEnd) say('idle', { once: false, force: true, ms: 4200 });
+      armIdle();
+    }, 9000);
+  };
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    x = e.clientX; y = e.clientY;
+    if (!active) { active = true; bx = x + 20; by = y + 22; setTimeout(() => say('hello', { force: true }), 900); }
+    const t = performance.now(), dt = t - lastT || 16, dx = x - lastX, dy = y - lastY;
+    const speed = Math.hypot(dx, dy) / dt; // px per ms
+    if (speed > 0.08 && speed < 1.6) { glideMs += Math.min(dt, 60); if (glideMs > 750) { say('glide', { once: false }); glideMs = -20000; } } else if (glideMs > 0) glideMs = 0;
+    const dir = Math.sign(dx);
+    if (dir && lastDir && dir !== lastDir && Math.abs(dx) > 18) { flips = t - flipT < 260 ? flips + 1 : 1; flipT = t; if (flips >= 5) { say('shake', { force: true }); flips = 0; } }
+    if (dir) lastDir = dir;
+    lastX = x; lastY = y; lastT = t;
+    if (glideMs < -1) glideMs += dt; // glide cooldown
+    armIdle(); kick();
+  }, { passive: true });
+  document.addEventListener('mouseleave', hush);
+  document.addEventListener('focusin', (e) => { if (e.target.matches('input, textarea, select')) hush(); });
+
+  // scrolling: fast flicks, reaching the end
+  let lastSY = scrollY, lastST = performance.now();
+  addEventListener('scroll', () => {
+    const t = performance.now(), v = Math.abs(scrollY - lastSY) / (t - lastST || 16);
+    if (v > 6) say('fast', { once: false });
+    lastSY = scrollY; lastST = t; armIdle();
+  }, { passive: true });
+
+  // hovers
+  const HOVER = [
+    ['a[href="/start/"], .fz-circle', 'start', { once: false }],
+    ['a[href^="mailto:"]', 'mail', {}],
+    ['.rc-switch', 'rcSwitch', {}],
+    ['.svc-card', 'svcCard', { once: false }],
+    ['.work-card', 'card', { once: false }],
+    ['video', 'video', {}],
+  ];
+  document.addEventListener('mouseover', (e) => {
+    const t = e.target;
+    if (t.closest && t.closest('input, textarea, select')) { hush(); return; }
+    for (const [sel, key, o] of HOVER) if (t.closest && t.closest(sel)) { say(key, { force: key === 'start', ...o }); break; }
+  });
+
+  // sections: each speaks once when it fills the middle of the screen
+  const SECTIONS = [
+    ['.hx', 'hero'], ['.work-grid', 'works'], ['.world, .world-map', 'map'], ['.svc-grid-cards', 'services'],
+    ['.split-photo', 'about'], ['.hello-video', 'video'], ['.words-section', 'words'], ['.accordion-box', 'faq'],
+    ['.rc', 'rates'], ['.brief', 'brief'], ['footer.fz', 'footer'],
+  ];
+  const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) say(en.target.dataset.talk); }), { rootMargin: '-35% 0px -35% 0px' });
+  SECTIONS.forEach(([sel, key]) => { const n = document.querySelector(sel); if (n) { n.dataset.talk = key; io.observe(n); } });
+})();

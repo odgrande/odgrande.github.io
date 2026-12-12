@@ -1330,3 +1330,11 @@ html,body{max-width:100%;overflow-x:clip}
 .rc-terms li:before{content:counter(t,decimal-leading-zero);position:absolute;left:0;top:1.45rem;font-family:var(--mono);font-size:.85rem;color:var(--xray)}
 .rc-terms .t-sm{margin:.4rem 0 0;color:var(--muted)}
 .rc-term-h{font-size:1.5rem}
+
+/* ---------- cursor talk: a speech bubble the cursor drags around (desktop only) ---------- */
+.ctalk{position:fixed;left:0;top:0;z-index:2147482999;pointer-events:none;max-width:260px;padding:.55rem .85rem;border-radius:14px 14px 14px 4px;background:var(--paper);color:var(--ink);font-family:var(--mono);font-size:.8rem;line-height:1.35;font-weight:600;box-shadow:0 8px 28px color-mix(in oklch,var(--ink) 35%,transparent);opacity:0;transform-origin:0 0;transition:opacity .25s ease;will-change:transform,opacity;white-space:normal}
+.ctalk.is-on{opacity:1}
+.ctalk .ctalk-e{display:inline-block;margin-left:.3rem;transform-origin:50% 70%}
+.ctalk.is-on .ctalk-e{animation:ctalk-pop .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes ctalk-pop{0%{transform:scale(0) rotate(-20deg)}100%{transform:scale(1) rotate(0)}}
+@media (hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.ctalk{display:none}}
