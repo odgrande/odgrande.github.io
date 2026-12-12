@@ -166,30 +166,66 @@ def _short_hash(path):
 ASSET_V={"css":_short_hash(ROOT/"scripts"/"styles.css"),"js":_short_hash(ROOT/"scripts"/"script.js")}
 
 # Browser-tab / link-preview title: name + a short line on what I do.
-TAGLINE="Full-Stack Developer Who Designs"
+TAGLINE="Freelance Web Developer & Designer"
 
 def page_title(title):
     if title=="Home":return f"Odunayo Bolarinwa · {TAGLINE}"
-    return f"{title} · Odunayo Bolarinwa | {TAGLINE}"
+    return f"{title} | Odunayo Bolarinwa · Web Developer & Designer"
 
-def head(title,desc,canonical):
+BASE="https://odunayobolarinwa.com"
+def site_ld():
+    # Structured data on every page: who I am (Person), the site, and the
+    # freelance service. sameAs ties the Behance/LinkedIn/GitHub profiles to
+    # this site so Google treats them as one person (knowledge panel, name searches).
+    site=CONFIG["site"]
+    same=[site[k] for k in ("behance","linkedin","github","instagram","twitter","upwork","facebook") if site.get(k)]
+    person={"@type":"Person","@id":BASE+"/#person","name":site["name"],"url":BASE+"/",
+        "image":BASE+"/og-image.jpg","jobTitle":site["title"],"email":"mailto:"+site["email"],
+        "address":{"@type":"PostalAddress","addressLocality":"Lagos","addressCountry":"NG"},
+        "knowsAbout":CONFIG["capabilities"],"sameAs":same}
+    service={"@type":"ProfessionalService","@id":BASE+"/#service","name":"Odunayo Bolarinwa · Web Design & Development",
+        "url":BASE+"/","image":BASE+"/og-image.jpg","founder":{"@id":BASE+"/#person"},
+        "email":site["email"],
+        "address":{"@type":"PostalAddress","addressLocality":"Lagos","addressCountry":"NG"},
+        "areaServed":["Nigeria","United Kingdom","United States","Canada","Worldwide"],
+        "description":site["description"],"sameAs":same,
+        "hasOfferCatalog":{"@type":"OfferCatalog","name":"Services","itemListElement":[
+            {"@type":"Offer","itemOffered":{"@type":"Service","name":n,"description":d}} for n,d in CONFIG["services"]]},
+        "potentialAction":{"@type":"CommunicateAction","target":BASE+"/start/","name":"Start a project"}}
+    website={"@type":"WebSite","@id":BASE+"/#website","url":BASE+"/","name":site["name"],"publisher":{"@id":BASE+"/#person"},"inLanguage":"en"}
+    return [person,service,website]
+
+def ld_script(items):
+    return f'<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":items},ensure_ascii=False).replace("</","<\\/")}</script>'
+
+def verification_meta():
+    site=CONFIG["site"];out=""
+    if site.get("googleVerification"):out+=f'<meta name="google-site-verification" content="{esc(site["googleVerification"])}">'
+    if site.get("bingVerification"):out+=f'<meta name="msvalidate.01" content="{esc(site["bingVerification"])}">'
+    return out
+
+def head(title,desc,canonical,og_image=None,og_type="website",ld=None):
     full=esc(page_title(title)); url=f"https://odunayobolarinwa.com{canonical}"
+    img=og_image or "https://odunayobolarinwa.com/og-image.jpg"
+    img_alt=esc(title) if og_image else "Odunayo Bolarinwa, Odgrande Digital CEO: Let's create magic together"
     # Link previews (WhatsApp, X, LinkedIn, Slack...) use og-image.jpg: the
     # About page hero, framed for the 1200x630 preview format.
     return f'''<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{full}</title><meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{url}">
 <link rel="alternate" type="application/rss+xml" title="Odunayo Bolarinwa: projects &amp; updates" href="https://odunayobolarinwa.com/feed.xml">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Odunayo Bolarinwa"><meta property="og:url" content="{url}">
+<meta name="author" content="Odunayo Bolarinwa"><meta name="robots" content="index,follow,max-image-preview:large">{verification_meta()}
+<meta property="og:type" content="{og_type}"><meta property="og:locale" content="en_GB"><meta property="og:site_name" content="Odunayo Bolarinwa"><meta property="og:url" content="{url}">
 <meta property="og:title" content="{full}"><meta property="og:description" content="{esc(desc)}">
-<meta property="og:image" content="https://odunayobolarinwa.com/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Odunayo Bolarinwa, Odgrande Digital CEO: Let's create magic together">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@ceodgrande"><meta name="twitter:title" content="{full}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="https://odunayobolarinwa.com/og-image.jpg">
+<meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{img_alt}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@ceodgrande"><meta name="twitter:title" content="{full}"><meta name="twitter:description" content="{esc(desc)}"><meta name="twitter:image" content="{img}">
 <link rel="preload" href="/assets/theme/fonts/road-rage-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/theme/fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/theme/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="stylesheet" href="/assets/css/styles.css?v={ASSET_V['css']}">
 <script src="/assets/js/vendor/gsap.min.js" defer></script>
 <script src="/assets/js/vendor/ScrollTrigger.min.js" defer></script>
+{ld_script(site_ld()+(ld or []))}
 </head>'''
 
 NAV_LINKS=[("HOME","/"),("WORKS","/works/"),("ABOUT","/about/"),("CREDENTIALS","/credentials/"),("CONTACT","/contact/")]
@@ -284,7 +320,7 @@ def gate():
 <button class="btn" id="gateStillLeaving" type="button" data-i18n="g_p_leave">I'm still leaving</button>
 </div>
 </div>
-<form class="gate-feedback" id="gateFeedback" data-whatsapp="{esc(site["whatsapp"])}">
+<form class="gate-feedback" id="gateFeedback" data-email="{esc(site["email"])}">
 <p class="t-xl" data-i18n="g_f_head">Alright, your loss. Mind telling me why?</p>
 <textarea name="reason" data-i18n-ph="g_f_reason_ph" placeholder="What would have made you want to stay? (optional)"></textarea>
 <input type="email" name="email" data-i18n-ph="g_f_email_ph" placeholder="Your email (optional)">
@@ -318,7 +354,7 @@ def exit_popup():
 <button class="btn" id="exitDismiss" type="button" data-i18n="x_later">Maybe later</button>
 </div>
 </div>
-<form class="gate-feedback" id="exitForm" data-whatsapp="{esc(site["whatsapp"])}">
+<form class="gate-feedback" id="exitForm" data-email="{esc(site["email"])}">
 <p class="t-xl" data-i18n="x_f_head">Go on then, impress me.</p>
 <textarea name="idea" data-i18n-ph="x_idea_ph" placeholder="My brilliant idea is..." required></textarea>
 <input type="email" name="email" data-i18n-ph="x_email_ph" placeholder="Where should I send updates? (optional)">
@@ -331,10 +367,10 @@ def exit_popup():
 
 PRELOADER_SKIP_INLINE='<script>document.documentElement.classList.add("no-scroll","veil");if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("no-preloader")}try{localStorage.removeItem("odTheme");if(sessionStorage.getItem("odTheme")==="light"){document.documentElement.setAttribute("data-theme","light")}}catch(e){}try{if(sessionStorage.getItem("odPreloaderSeen")){document.documentElement.classList.add("no-preloader")}}catch(e){}try{if(sessionStorage.getItem("odGateSeen")){document.documentElement.classList.add("gate-skip");setTimeout(function(){document.documentElement.classList.remove("veil","no-scroll")},12000)}}catch(e){}</script>'
 
-def shell(title,desc,body,canonical="/",show_cta=True,bare=False):
+def shell(title,desc,body,canonical="/",show_cta=True,bare=False,og_image=None,og_type="website",ld=None):
     # bare=True (the shareable /start/ brief): no landing gate, loading screen
     # or exit pop-up, so a prospect opening the link goes straight in.
-    return f'''<!doctype html><html lang="en">{head(title,desc,canonical)}<body>{PRELOADER_SKIP_INLINE}{"" if bare else gate()}{"" if bare else preloader()}{nav(canonical)}<div class="wrap"><main>{body}</main>{cta_band() if show_cta else ""}{footer()}</div>{cookie_banner()}{"" if bare else exit_popup()}<script src="/assets/js/script.js?v={ASSET_V['js']}" defer></script></body></html>'''
+    return f'''<!doctype html><html lang="en">{head(title,desc,canonical,og_image,og_type,ld)}<body>{PRELOADER_SKIP_INLINE}{"" if bare else gate()}{"" if bare else preloader()}{nav(canonical)}<div class="wrap"><main>{body}</main>{cta_band() if show_cta else ""}{footer()}</div>{cookie_banner()}{"" if bare else exit_popup()}<script src="/assets/js/script.js?v={ASSET_V['js']}" defer></script></body></html>'''
 
 def cta_band():
     # Retired: the footer carries the call to action now.
@@ -376,9 +412,8 @@ def footer():
 
 def wa_barcode(cls=""):
     # The original decorative barcode mark, unchanged in look, made tappable:
-    # it opens a WhatsApp chat.
-    wa=CONFIG["site"].get("whatsapp","")
-    return (f'<a class="barcode-link {cls}" href="{esc(wa)}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">'
+    # it opens the project brief (email only: no phone or WhatsApp on the site).
+    return (f'<a class="barcode-link {cls}" href="/start/" aria-label="Start a project">'
             f'<img class="barcode" src="/assets/theme/barcode.svg" alt=""></a>')
 
 def placeholder(title,sub=""):
@@ -924,7 +959,21 @@ def page_project(p,projects):
 {project_pager(p,projects)}
 </section>
 {related_projects(p,projects)}'''
-    return shell(p["title"],p["description"],body,f'/works/{p["slug"]}/')
+    url=f'{BASE}/works/{p["slug"]}/'
+    og=f'{BASE}/og/{p["slug"]}.jpg' if hero else None
+    work={"@type":"CreativeWork","@id":url+"#work","name":p["title"],"url":url,"description":p["description"],
+        "creator":{"@id":BASE+"/#person"},"author":{"@id":BASE+"/#person"},"genre":p.get("category",""),
+        "keywords":", ".join(p.get("services",[])),"inLanguage":"en"}
+    if p.get("year"):work["dateCreated"]=str(p["year"])
+    if og:work["image"]=og
+    if p.get("client"):work["sourceOrganization"]={"@type":"Organization","name":p["client"]}
+    links=[x for x in (p.get("liveSite"),p.get("behance")) if x]
+    if links:work["sameAs"]=links
+    crumbs={"@type":"BreadcrumbList","itemListElement":[
+        {"@type":"ListItem","position":1,"name":"Home","item":BASE+"/"},
+        {"@type":"ListItem","position":2,"name":"Works","item":BASE+"/works/"},
+        {"@type":"ListItem","position":3,"name":p["title"],"item":url}]}
+    return shell(f'{p["title"]} · {p.get("category","Case Study")}',p["description"],body,f'/works/{p["slug"]}/',og_image=og,og_type="article",ld=[work,crumbs])
 
 def page_about():
     site=CONFIG["site"]
@@ -1077,7 +1126,6 @@ def page_start():
           ("Domain & hosting","bf_o_domain","Domain and hosting"),("A current website","bf_o_site","A current website")]
     timeline=[("ASAP (within 2 weeks)","bf_o_asap","As soon as possible (within 2 weeks)"),("Within a month","bf_o_month","Within a month"),
               ("In 2-3 months","bf_o_quarter","In 2–3 months"),("Flexible","bf_o_flex","I'm flexible")]
-    prefer=[("Email","bf_o_email","Email"),("WhatsApp","bf_o_whatsapp","WhatsApp")]
     steps="".join([
         step(1,"bf_q_you","First, who am I talking to?",
              field("name","bf_l_name","Your name","bf_ph_name","e.g. Ada Okafor",extra=' autocomplete="name"')
@@ -1097,12 +1145,10 @@ def page_start():
              f'<label class="bf-field"><textarea name="idea" rows="6" placeholder="My idea is..." data-i18n-ph="bf_ph_idea" aria-label="Your project idea"></textarea></label>',
              "bf_hint_idea","What it is, who it's for, and what a win looks like for you."),
         step(8,"bf_q_contact","How can I reach you?",
-             field("email","bf_l_email","Email","bf_ph_email","you@example.com",kind="email",extra=' autocomplete="email"')
-             +field("whatsapp","bf_l_wa","WhatsApp number (optional)","bf_ph_wa","e.g. +234 800 000 0000",kind="tel",extra=' autocomplete="tel"')
-             +f'<p class="bf-label" data-i18n="bf_l_prefer">I prefer to talk on</p>'+chips("prefer","radio",prefer)),
+             field("email","bf_l_email","Email","bf_ph_email","you@example.com",kind="email",extra=' autocomplete="email"')),
     ])
     body=f'''<section class="container container-md brief-wrap">
-<div class="brief" id="brief" data-whatsapp="{esc(site["whatsapp"])}" data-email="{esc(site["email"])}" data-total="8">
+<div class="brief" id="brief" data-email="{esc(site["email"])}" data-total="8">
 <div class="bf-intro bf-step is-active" data-step="0">
 <p class="fb-eyebrow" data-i18n="bf_eyebrow">Project brief</p>
 <h1 class="h2 bf-title"><span class="bf-hi" hidden></span><span data-i18n="bf_title">Start a project</span></h1>
@@ -1118,7 +1164,6 @@ def page_start():
 <p class="bf-hint" data-i18n="bf_hint_review">Check it over, then send it to me. I'll reply within a day or two.</p>
 <pre class="bf-summary"></pre>
 <div class="bf-send">
-<button class="btn bf-wa" type="button"><span data-i18n="bf_send_wa">Send on WhatsApp</span></button>
 <button class="btn bf-mail" type="button"><span data-i18n="bf_send_email">Send by email</span></button>
 <button class="btn bf-copy" type="button"><span data-i18n="bf_copy">Copy brief</span></button>
 </div>
@@ -1222,7 +1267,7 @@ def page_privacy():
         ("What this site is","This is Odunayo Bolarinwa's personal portfolio — a static site with no user accounts, no server-side database and no backend application. There is no tracking pixel, analytics script or advertising network installed on any page."),
         ("What's stored on your device","A few small, non-identifying values in your browser's own local and session storage: your light/dark theme choice, and whether you've already seen the one-time landing question, the cookie notice and the exit popup this session. None of this is sent anywhere or shared with any third party — see the <a class=\"link-inline\" href=\"/cookies/\">Cookie Policy</a> for the exact list."),
         ("The one exception: the footer clock","The small flag and local time shown in the footer come from a single client-side request this site makes, once per visit, to a free IP-geolocation service (ipwho.is) so it can show your country and local time without asking you anything. That request sends your IP address to ipwho.is the same way any website request does; this site does not see, store or log the result anywhere beyond your own browser's session storage, and ipwho.is is not used for tracking, analytics or advertising of any kind. If that single request fails or is blocked (ad blockers, offline, etc.), the clock just stays blank — nothing else on the page depends on it."),
-        ("Information you choose to send","If you use the Contact page, the landing question's feedback form, or email/WhatsApp links directly, your message goes straight to Odunayo's inbox (or WhatsApp) the normal way your email client or WhatsApp sends it — this site has no form backend of its own and never stores what you write."),
+        ("Information you choose to send","If you use the Contact page, the landing question's feedback form, or email links directly, your message goes straight to Odunayo's inbox the normal way your email client sends it — this site has no form backend of its own and never stores what you write."),
         ("Hosting","This site is hosted on GitHub Pages. GitHub may keep standard server access logs (such as IP address and request time) as part of operating its hosting infrastructure; that is governed by GitHub's own privacy policy, not this one, since this site has no access to those logs."),
         ("Contact",f'Questions about this policy can be sent to <a class="link-inline" href="mailto:{esc(site["email"])}">{esc(site["email"])}</a>.'),
     ]
@@ -1384,14 +1429,38 @@ def page_404():
 </section>'''
     return shell("Page not found","This page doesn't exist.",body,"/404.html",show_cta=False)
 
+def write_og_images(projects,mapping):
+    # One 1200x630 JPG per project (from its hero) for link previews on
+    # WhatsApp, LinkedIn, X and for Google's article image.
+    from PIL import Image
+    from urllib.parse import unquote as _uq
+    out=SITE/"og";out.mkdir(exist_ok=True)
+    for p in projects:
+        if not p.get("images"):continue
+        src=_uq(p["images"][0]);hit=mapping.get(src)
+        disk=SITE/((hit[0] if hit else src).lstrip("/"))
+        if not disk.exists():continue
+        with Image.open(disk) as im:
+            im=im.convert("RGB");w,h=im.size;r=1200/630
+            if w/h>r:nw=round(h*r);box=((w-nw)//2,0,(w-nw)//2+nw,h)
+            else:nh=round(w/r);box=(0,0,w,nh)
+            im.crop(box).resize((1200,630),Image.LANCZOS).save(out/f'{p["slug"]}.jpg',"JPEG",quality=84,optimize=True,progressive=True)
+
 def write_seo_files(projects):
     # robots.txt + sitemap.xml so search engines find every page.
     base="https://odunayobolarinwa.com"
     paths=["/","/works/","/about/","/credentials/","/contact/","/start/","/faq/","/changelog/","/privacy/","/cookies/","/sitemap/"]+[f"/works/{p['slug']}/" for p in projects]
     # lastmod = the date of the newest changelog entry, so crawlers know to revisit.
     lastmod=CONFIG["changelog"][0][1]
-    urls="".join(f"<url><loc>{base}{u}</loc><lastmod>{lastmod}</lastmod></url>" for u in paths)
-    (SITE/"sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n',encoding="utf-8")
+    prio={"/":"1.0","/works/":"0.9","/start/":"0.9","/about/":"0.8","/contact/":"0.8","/credentials/":"0.6","/faq/":"0.6"}
+    imgs={f"/works/{p['slug']}/":p for p in projects}
+    def entry(u):
+        x=f"<url><loc>{base}{u}</loc><lastmod>{lastmod}</lastmod><priority>{prio.get(u,'0.7' if u in imgs else '0.3')}</priority>"
+        p=imgs.get(u)
+        if p and p.get("images"):x+=f"<image:image><image:loc>{base}/og/{p['slug']}.jpg</image:loc></image:image>"
+        return x+"</url>"
+    urls="".join(entry(u) for u in paths)
+    (SITE/"sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">{urls}</urlset>\n',encoding="utf-8")
     # Custom domain (also set in the repo's Pages settings).
     (SITE/"CNAME").write_text("odunayobolarinwa.com\n",encoding="utf-8")
     # RSS feed: every site update (changelog) and every project, so feed
@@ -1428,6 +1497,9 @@ def main():
     (SITE/"sitemap").mkdir();(SITE/"sitemap"/"index.html").write_text(page_sitemap(projects),encoding="utf-8")
     (SITE/"404.html").write_text(page_404(),encoding="utf-8")
     write_seo_files(projects)
+    write_og_images(projects,image_map)
+    # IndexNow key file: lets Bing/Yandex/Seznam be pinged the moment a page changes.
+    if CONFIG["site"].get("indexNowKey"):(SITE/f'{CONFIG["site"]["indexNowKey"]}.txt').write_text(CONFIG["site"]["indexNowKey"],encoding="utf-8")
     rewrite_images(image_map)
     print(f"Built {len(projects)} projects")
 

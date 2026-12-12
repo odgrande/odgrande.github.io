@@ -4,15 +4,13 @@
     "name": "Odunayo Bolarinwa",
     "shortName": "OD",
     "title": "Full-Stack Web Developer & Web Designer",
-    "description": "Portfolio of Odunayo Bolarinwa, a Full-Stack Web Developer and Web Designer with 5+ years of experience building digital products for clients across Nigeria, the UK, Canada and the USA.",
+    "description": "Odunayo Bolarinwa is a freelance full-stack web developer and designer. Custom websites, WordPress, Shopify stores and web apps for clients in the UK, USA, Canada and Nigeria.",
     "email": "odgrandeng@gmail.com",
-    "phone": "08027279797",
     "location": "Lagos, Nigeria",
     "github": "https://github.com/odgrande",
     "linkedin": "https://www.linkedin.com/in/odunayo-bolarinwa-a45035160/",
     "behance": "https://www.behance.net/wasiuobolarin",
     "instagram": "https://www.instagram.com/ceodgrande",
-    "whatsapp": "https://wa.me/2348027279797",
     "twitter": "https://x.com/ceodgrande"
   },
   "services": [
@@ -61,7 +59,7 @@
     ["Can you take over an existing website?", "Yes. A lot of the work in this portfolio is maintenance, fixes and new features added to sites I did not originally build."],
     ["Do you work with clients remotely?", "Yes, every project in this portfolio was delivered remotely, for clients across Nigeria, the UK, Canada and the USA."],
     ["What do you need from me to get started?", "Access to the hosting/domain (or a plan for getting it), any brand assets you already have, and a short description of what the site needs to do. I can help fill in the gaps from there."],
-    ["How do I start a project with you?", "Fill in my 3-minute project brief. It walks you through your goals, features, timeline and budget, then sends everything to me on WhatsApp or email so I can come back with a clear plan.", ["Start your project brief →", "/start/", "faq_link_start"]],
+    ["How do I start a project with you?", "Fill in my 3-minute project brief. It walks you through your goals, features, timeline and budget, then sends everything to me by email so I can come back with a clear plan.", ["Start your project brief →", "/start/", "faq_link_start"]],
     ["What's your tech stack?", "Whatever fits the job. Front-end: HTML, CSS, JavaScript and React. Back-end: Node.js, PHP and Python/Django with PostgreSQL and REST APIs. Platforms: WordPress, WooCommerce, Shopify (Liquid), Webflow and Framer. Plus payment, automation and AI integrations such as Stripe and the Claude API."],
     ["Do you offer support after launch?", "Yes. Many of my client relationships continue well after launch with maintenance, fixes, updates and new features as the business grows."],
     ["How much does a project cost?", "It depends on what you need, so there's no one-size price. Share your goals and budget in the project brief and I'll come back with a plan that fits it.", ["Start your project brief →", "/start/", "faq_link_start"]]
