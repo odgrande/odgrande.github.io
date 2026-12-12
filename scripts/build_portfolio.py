@@ -396,7 +396,7 @@ def footer():
     site=CONFIG["site"]
     first=esc(site["name"].split()[0])
     socials="".join(f'<a href="{esc(u)}" target="_blank" rel="noopener">{esc(t.replace(" (TWITTER)","").title().replace("Linkedin","LinkedIn").replace("Github","GitHub").replace("Whatsapp","WhatsApp"))} <span aria-hidden="true">&#8599;</span></a>' for t,u in socials_list())
-    legal=" · ".join(f'<a class="legal-link" href="{u}"><span{f" data-i18n={chr(34)}{k}{chr(34)}" if k else ""}>{t}</span></a>' for t,u,k in (("Services","/services/",None),("Privacy","/privacy/","footer_privacy"),("Cookies","/cookies/","footer_cookies"),("Sitemap","/sitemap/","footer_sitemap"),("FAQ","/faq/","footer_faq"),("Changelog","/changelog/","footer_changelog"),("RSS","/feed.xml","")))
+    legal=" · ".join(f'<a class="legal-link" href="{u}"><span{f" data-i18n={chr(34)}{k}{chr(34)}" if k else ""}>{t}</span></a>' for t,u,k in (("Services","/services/",None),("Privacy","/privacy/","footer_privacy"),("Cookies","/cookies/","footer_cookies"),("Sitemap","/sitemap/","footer_sitemap"),("FAQ","/faq/","footer_faq")))
     return f'''<footer class="fz" data-reveal>
 <p class="sx-label"><i class="sq" aria-hidden="true"></i><span data-i18n="fz_label">Let's talk</span></p>
 <h2 class="fz-big"><span data-i18n="fz_big_a">Got an idea?</span><br><span data-i18n="fz_big_b">Let's make it</span><br><em data-i18n="fz_big_c">real</em></h2>
@@ -1365,7 +1365,7 @@ def page_sitemap(projects):
     def col(heading,i18n_key,links):
         items="".join(f'<li><a class="link-inline" href="{u}">{esc(t)}</a></li>' for t,u in links)
         return f'<div style="display:flex;flex-direction:column;gap:.75rem"><h2 class="h5" data-i18n="{i18n_key}">{esc(heading)}</h2><ul style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:.5rem">{items}</ul></div>'
-    main_pages=[("Home","/"),("Works","/works/"),("Services","/services/"),("About","/about/"),("Credentials","/credentials/"),("Contact","/contact/"),("Start a project","/start/"),("FAQ","/faq/"),("Changelog","/changelog/")]
+    main_pages=[("Home","/"),("Works","/works/"),("Services","/services/"),("About","/about/"),("Credentials","/credentials/"),("Contact","/contact/"),("Start a project","/start/"),("FAQ","/faq/")]
     legal_pages=[("Privacy Policy","/privacy/"),("Cookie Policy","/cookies/"),("Sitemap","/sitemap/")]
     project_links=[(p["title"],f'/works/{p["slug"]}/') for p in projects]
     body=f'''<section class="container container-md" data-reveal>
@@ -1515,7 +1515,7 @@ def write_og_images(projects,mapping):
 def write_seo_files(projects):
     # robots.txt + sitemap.xml so search engines find every page.
     base="https://odunayobolarinwa.com"
-    paths=["/","/works/","/services/"]+[f"/services/{x['slug']}/" for x in SERVICE_PAGES]+["/about/","/credentials/","/contact/","/start/","/faq/","/changelog/","/privacy/","/cookies/","/sitemap/"]+[f"/works/{p['slug']}/" for p in projects]
+    paths=["/","/works/","/services/"]+[f"/services/{x['slug']}/" for x in SERVICE_PAGES]+["/about/","/credentials/","/contact/","/start/","/faq/","/privacy/","/cookies/","/sitemap/"]+[f"/works/{p['slug']}/" for p in projects]
     # lastmod = the date of the newest changelog entry, so crawlers know to revisit.
     lastmod=CONFIG["changelog"][0][1]
     prio={"/":"1.0","/works/":"0.9","/start/":"0.9","/services/":"0.9",**{f"/services/{x['slug']}/":"0.9" for x in SERVICE_PAGES},"/about/":"0.8","/contact/":"0.8","/credentials/":"0.6","/faq/":"0.6"}
@@ -1535,8 +1535,6 @@ def write_seo_files(projects):
     from datetime import datetime, timezone
     def rss_date(d): return format_datetime(datetime.strptime(d,"%Y-%m-%d").replace(hour=12,tzinfo=timezone.utc))
     items=[]
-    for v,d,notes in CONFIG.get("changelog",[]):
-        items.append(f"<item><title>{esc('Site update '+v)}</title><link>{base}/changelog/#{v}</link><guid isPermaLink=\"false\">odb-changelog-{v}</guid><pubDate>{rss_date(d)}</pubDate><description>{esc(' '.join(notes))}</description></item>")
     for p in projects:
         items.append(f"<item><title>{esc(p['title'])}</title><link>{base}/works/{p['slug']}/</link><guid>{base}/works/{p['slug']}/</guid><category>{esc(p.get('category',''))}</category><description>{esc(p.get('description',''))}</description></item>")
     newest=rss_date(CONFIG["changelog"][0][1])
@@ -1561,7 +1559,6 @@ def main():
         d=SITE/"services"/svc["slug"];d.mkdir()
         (d/"index.html").write_text(page_service(svc,projects),encoding="utf-8")
     (SITE/"faq").mkdir();(SITE/"faq"/"index.html").write_text(page_faq(),encoding="utf-8")
-    (SITE/"changelog").mkdir();(SITE/"changelog"/"index.html").write_text(page_changelog(),encoding="utf-8")
     (SITE/"privacy").mkdir();(SITE/"privacy"/"index.html").write_text(page_privacy(),encoding="utf-8")
     (SITE/"cookies").mkdir();(SITE/"cookies"/"index.html").write_text(page_cookies(),encoding="utf-8")
     (SITE/"sitemap").mkdir();(SITE/"sitemap"/"index.html").write_text(page_sitemap(projects),encoding="utf-8")
